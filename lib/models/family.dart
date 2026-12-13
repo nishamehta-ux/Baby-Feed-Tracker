@@ -15,19 +15,25 @@ class Caregiver {
   const Caregiver({
     required this.id,
     required this.name,
-    required this.email,
     required this.access,
     required this.code,
     required this.invitedAt,
+    this.relationship = '',
+    this.email = '',
     this.joined = false,
   });
 
   final String id;
   final String name;
+
+  /// Who they are to the family: "Grandparent", "Nanny", or typed.
+  final String relationship;
+
+  /// Only on invites sent by email before invite links.
   final String email;
   final Access access;
 
-  /// Entered on their phone to join; also in the invitation email.
+  /// The end of their invite link, or typed on their phone to join.
   final String code;
   final DateTime invitedAt;
 
@@ -37,6 +43,7 @@ class Caregiver {
   Caregiver copyWith({DateTime? invitedAt, Access? access}) => Caregiver(
         id: id,
         name: name,
+        relationship: relationship,
         email: email,
         access: access ?? this.access,
         code: code,
@@ -47,6 +54,7 @@ class Caregiver {
   Map<String, dynamic> toJson() => {
         'id': id,
         'name': name,
+        'relationship': relationship,
         'email': email,
         'access': access.name,
         'code': code,
@@ -57,6 +65,7 @@ class Caregiver {
   factory Caregiver.fromJson(Map<String, dynamic> json) => Caregiver(
         id: json['id'] as String,
         name: json['name'] as String? ?? '',
+        relationship: json['relationship'] as String? ?? '',
         email: json['email'] as String? ?? '',
         access: Access.values.asNameMap()[json['access']] ?? Access.edit,
         code: json['code'] as String? ?? '',
@@ -72,29 +81,39 @@ String newInviteCode([Random? random]) {
   return List.generate(6, (_) => chars[r.nextInt(chars.length)]).join();
 }
 
-/// Normalises a typed code: "k7q 2mx" → "K7Q2MX".
-String cleanInviteCode(String typed) => typed.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+/// Who someone can be to the family, offered when inviting them.
+const relationships = ['Partner', 'Grandparent', 'Nanny', 'Aunt or uncle', 'Family friend'];
 
-/// The invitation email for [to], sent by [from] for [baby].
-({String subject, String body}) inviteEmail({
+/// Where invite links point. Opening one in the app joins the family; it
+/// needs the sync server to be live.
+const inviteLinkBase = 'https://ohbabybaby.app/j/';
+
+/// The short link that invites someone with [code].
+String inviteLink(String code) => '$inviteLinkBase$code';
+
+/// Normalises a typed code or a pasted invite link: "k7q 2mx" or
+/// "https://ohbabybaby.app/j/K7Q2MX" → "K7Q2MX".
+String cleanInviteCode(String typed) {
+  final text = typed.trim();
+  final slash = text.lastIndexOf('/');
+  final code = slash >= 0 && text.contains('.') ? text.substring(slash + 1) : text;
+  return code.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+}
+
+/// The invitation to send [to] by WhatsApp, a message or email: who it is
+/// from, for which baby, and the link.
+({String subject, String body}) inviteMessage({
   required Caregiver to,
   required String from,
   required String baby,
 }) {
-  final first = to.name.trim().split(' ').first;
+  final role = to.relationship.trim().isEmpty ? 'family' : to.relationship.trim().toLowerCase();
   return (
     subject: '$from invited you to help track $baby',
-    body: '''Hi $first,
+    body: '''Please accept the invitation for our $role.
 
-$from has invited you to help track $baby in Oh baby baby!, so you can both log feeds, diapers, sleep and more and see the same timeline.
+$from invited you to help track $baby in Oh baby baby! (${to.access.label.toLowerCase()}).
 
-Your access: ${to.access.label}
-
-To join:
-1. Open Oh baby baby! on your phone.
-2. Go to Profile, then Join a family.
-3. Enter this code: ${to.code}
-
-See you there!''',
+Tap to join: ${inviteLink(to.code)}''',
   );
 }

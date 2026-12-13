@@ -14,12 +14,12 @@ void main() {
     expect(cleanInviteCode(' k7q-2mx '), 'K7Q2MX');
   });
 
-  test('the invitation email names the sender, baby, access and code', () {
-    final mail = inviteEmail(
+  test('the invitation asks to join as their relationship, with a short link', () {
+    final msg = inviteMessage(
       to: Caregiver(
         id: '1',
         name: 'Raj Mehta',
-        email: 'raj@example.com',
+        relationship: 'Grandparent',
         access: Access.edit,
         code: 'K7Q2MX',
         invitedAt: DateTime(2026, 10, 17),
@@ -27,10 +27,12 @@ void main() {
       from: 'Nisha',
       baby: 'Ava',
     );
-    expect(mail.subject, 'Nisha invited you to help track Ava');
-    expect(mail.body, startsWith('Hi Raj,'));
-    expect(mail.body, contains('Can add and edit'));
-    expect(mail.body, contains('Enter this code: K7Q2MX'));
+    expect(msg.subject, 'Nisha invited you to help track Ava');
+    expect(msg.body, startsWith('Please accept the invitation for our grandparent.'));
+    expect(msg.body, contains('can add and edit'));
+    expect(msg.body, endsWith(inviteLink('K7Q2MX')));
+    // A pasted link joins as well as a typed code.
+    expect(cleanInviteCode(inviteLink('K7Q2MX')), 'K7Q2MX');
   });
 
   test('new entries are credited to whoever is signed in; edits keep the author', () async {
@@ -52,14 +54,15 @@ void main() {
     await store.saveCaregiver(Caregiver(
         id: 'c',
         name: 'Raj',
-        email: 'r@example.com',
+        relationship: 'Partner',
         access: Access.view,
         code: 'ABCDEF',
         invitedAt: t));
     await store.setJoinCode('K7Q2MX');
     final again = EntryStore();
     await again.load();
-    expect(again.family.single.access, Access.view);
+    expect(
+        (again.family.single.access, again.family.single.relationship), (Access.view, 'Partner'));
     expect(again.joinCode, 'K7Q2MX');
     expect(again.entries.single.by, 'Nisha');
   });

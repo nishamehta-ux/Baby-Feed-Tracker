@@ -479,14 +479,18 @@ void main() {
     expect(find.text('Copied. Paste it into a message or email.'), findsOneWidget);
   });
 
-  testWidgets('invite someone by email from the family card', (tester) async {
+  testWidgets('invite someone with a link to send from quick actions', (tester) async {
     final store = await _startApp(tester);
     await store.signIn(const Account(name: 'Nisha', email: 'nisha@example.com'));
     await tester.pumpAndSettle();
-    // No email app in tests: the launcher says it couldn't open one.
+    // WhatsApp isn't installed in tests: the launcher says it couldn't open.
+    final opened = <String>[];
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       const MethodChannel('plugins.flutter.io/url_launcher'),
-      (call) async => false,
+      (call) async {
+        opened.add((call.arguments as Map)['url'] as String);
+        return false;
+      },
     );
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
@@ -497,19 +501,26 @@ void main() {
     await tester.tap(invite);
     await tester.pumpAndSettle();
     await tester.enterText(find.widgetWithText(TextField, 'Their name'), 'Raj');
-    await tester.enterText(find.widgetWithText(TextField, 'Their email'), 'nisha@example.com');
-    await tester.tap(find.text('Send invite'));
+    await tester.tap(find.text('Create invite link'));
     await tester.pump();
-    expect(find.text('This person is already in your family.'), findsOneWidget);
-    await tester.enterText(find.widgetWithText(TextField, 'Their email'), 'raj@example.com');
-    await tester.tap(find.text('Send invite'));
+    expect(find.text('Choose who they are.'), findsOneWidget);
+    await tester.tap(find.text('Grandparent'));
+    await tester.tap(find.text('Create invite link'));
     await tester.pumpAndSettle();
 
-    // No email app in tests: the invite is copied instead.
     final raj = store.family.single;
-    expect((raj.name, raj.email, raj.access), ('Raj', 'raj@example.com', Access.edit));
-    expect(find.textContaining('The invite is copied'), findsOneWidget);
-    expect(find.text('raj@example.com · Can add and edit'), findsOneWidget);
+    expect((raj.name, raj.relationship, raj.access), ('Raj', 'Grandparent', Access.edit));
+    expect(find.text(inviteLink(raj.code)), findsOneWidget);
+    expect(
+        find.textContaining('Please accept the invitation for our grandparent.'), findsOneWidget);
+
+    await tester.tap(find.text('WhatsApp'));
+    await tester.pumpAndSettle();
+    expect(opened.single, startsWith('https://wa.me/?text=Please%20accept'));
+    expect(find.textContaining("Couldn't open WhatsApp. The invite is copied"), findsOneWidget);
+    Navigator.of(tester.element(find.text('WhatsApp'))).pop();
+    await tester.pumpAndSettle();
+    expect(find.text('Grandparent · Can add and edit'), findsOneWidget);
   });
 
   testWidgets('join a family with a code', (tester) async {
@@ -524,7 +535,7 @@ void main() {
     await tester.enterText(find.byType(TextField).last, 'k7q');
     await tester.tap(find.text('Join'));
     await tester.pump();
-    expect(find.text('The code has 6 letters and numbers.'), findsOneWidget);
+    expect(find.text('Paste the invite link, or its 6-letter code.'), findsOneWidget);
     await tester.enterText(find.byType(TextField).last, 'k7q 2mx');
     await tester.tap(find.text('Join'));
     await tester.pumpAndSettle();
