@@ -7,6 +7,7 @@ import '../models/summary.dart';
 import '../theme.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/common.dart';
+import 'account_form.dart';
 import 'family_section.dart';
 import 'onboarding_screen.dart';
 import 'passport_screen.dart';
@@ -78,17 +79,15 @@ class ProfileScreen extends StatelessWidget {
   }
 }
 
-/// Asks for a name and email and signs in. Completes with true when signed in.
+/// Creates an account or logs in. Completes with true when signed in.
 Future<bool> promptSignIn(BuildContext context, EntryStore store) async {
-  final account = await showModalBottomSheet<Account>(
+  final ok = await showModalBottomSheet<bool>(
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (context) => const _SignInSheet(),
+    builder: (context) => _SignInSheet(store: store),
   );
-  if (account == null) return false;
-  await store.signIn(account);
-  return true;
+  return ok ?? false;
 }
 
 /// Opens a dialog to rename the baby.
@@ -293,7 +292,7 @@ class _AccountCard extends StatelessWidget {
             Text('You are not signed in', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 4),
             Text(
-              'Everything you log is saved on this phone. Sign in to add your name and email.',
+              'Everything you log is saved on this phone. Create an account or log in to add your name.',
               style: TextStyle(color: AppColors.muted),
             ),
             const SizedBox(height: 16),
@@ -361,77 +360,51 @@ class _AccountCard extends StatelessWidget {
 }
 
 class _SignInSheet extends StatefulWidget {
-  const _SignInSheet();
+  const _SignInSheet({required this.store});
+
+  final EntryStore store;
 
   @override
   State<_SignInSheet> createState() => _SignInSheetState();
 }
 
 class _SignInSheetState extends State<_SignInSheet> {
-  final _name = TextEditingController();
-  final _email = TextEditingController();
-  String? _error;
+  final _form = GlobalKey<AccountFormState>();
+  late bool _creating = !widget.store.hasSavedAccount;
 
-  @override
-  void dispose() {
-    _name.dispose();
-    _email.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final name = _name.text.trim();
-    final email = _email.text.trim();
-    if (name.isEmpty) {
-      setState(() => _error = 'Enter your name.');
-      return;
-    }
-    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
-      setState(() => _error = 'Enter a valid email address.');
-      return;
-    }
-    Navigator.pop(context, Account(name: name, email: email));
+  Future<void> _submit() async {
+    final ok = await _form.currentState?.submit() ?? false;
+    if (ok && mounted) Navigator.pop(context, true);
   }
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: EdgeInsets.fromLTRB(24, 0, 24, 24 + MediaQuery.of(context).viewInsets.bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Sign in', style: Theme.of(context).textTheme.titleLarge),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _name,
-            autofocus: true,
-            textCapitalization: TextCapitalization.words,
-            textInputAction: TextInputAction.next,
-            decoration: const InputDecoration(labelText: 'Your name'),
-          ),
-          const SizedBox(height: 12),
-          TextField(
-            controller: _email,
-            keyboardType: TextInputType.emailAddress,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _submit(),
-            decoration: const InputDecoration(labelText: 'Email'),
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 10),
-            Text(_error!, style: TextStyle(color: AppColors.danger)),
-          ],
-          const SizedBox(height: 20),
-          FilledButton(
-            onPressed: _submit,
-            style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
-              shape: const StadiumBorder(),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(_creating ? 'Create your account' : 'Log in',
+                style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: 16),
+            AccountForm(
+              key: _form,
+              store: widget.store,
+              onModeChanged: (creating) => setState(() => _creating = creating),
             ),
-            child: const Text('Sign in'),
-          ),
-        ],
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: _submit,
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(48),
+                shape: const StadiumBorder(),
+              ),
+              child: Text(_creating ? 'Create account' : 'Log in'),
+            ),
+          ],
+        ),
       ),
     );
   }

@@ -347,13 +347,19 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(signIn);
     await tester.pumpAndSettle();
+    final create = find.widgetWithText(FilledButton, 'Create account');
     await tester.enterText(find.widgetWithText(TextField, 'Your name'), 'Sam');
     await tester.enterText(find.widgetWithText(TextField, 'Email'), 'not-an-email');
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in').last);
+    await tester.tap(create);
     await tester.pump();
     expect(find.text('Enter a valid email address.'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextField, 'Email'), 'sam@example.com');
-    await tester.tap(find.widgetWithText(FilledButton, 'Sign in').last);
+    await tester.enterText(find.widgetWithText(TextField, 'Password'), 'short');
+    await tester.tap(create);
+    await tester.pump();
+    expect(find.text('Use at least 8 characters for the password.'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Password'), 'babysleeps');
+    await tester.tap(create);
     await tester.pumpAndSettle();
     expect(store.account?.email, 'sam@example.com');
     expect(find.text('sam@example.com'), findsWidgets);
@@ -367,6 +373,20 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.account, isNull);
     expect(find.text('You are not signed in'), findsOneWidget);
+
+    // Back in with the same account: the password is checked.
+    await tester.tap(find.widgetWithText(FilledButton, 'Sign in'));
+    await tester.pumpAndSettle();
+    expect(find.text('New here? Create an account'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Email'), 'SAM@example.com');
+    await tester.enterText(find.widgetWithText(TextField, 'Password'), 'wrong-one');
+    await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+    await tester.pumpAndSettle();
+    expect(find.text('That password is not right.'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, 'Password'), 'babysleeps');
+    await tester.tap(find.widgetWithText(FilledButton, 'Log in'));
+    await tester.pumpAndSettle();
+    expect(store.account?.name, 'Sam');
   });
 
   testWidgets('birth date shows the age on Today', (tester) async {
@@ -742,10 +762,24 @@ void main() {
     expect(find.text('Welcome to\nOh baby baby!'), findsOneWidget);
     await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
-    expect(find.text("Here's what you can do"), findsOneWidget);
-    expect(find.text('Track together'), findsOneWidget);
+    expect(find.text('What you can do'), findsOneWidget);
+    expect(find.text('Track together with family'), findsOneWidget);
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
+
+    // An account comes before the baby's details.
+    expect(find.text('Create your account'), findsOneWidget);
+    expect(find.text('Skip'), findsNothing);
+    await tester.tap(find.text('Create account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Enter your name.'), findsOneWidget);
+    expect(find.text('About your baby'), findsNothing);
+    await tester.enterText(find.widgetWithText(TextField, 'Your name'), 'Nisha');
+    await tester.enterText(find.widgetWithText(TextField, 'Email'), 'nisha@example.com');
+    await tester.enterText(find.widgetWithText(TextField, 'Password'), 'anika2026');
+    await tester.tap(find.text('Create account'));
+    await tester.pumpAndSettle();
+    expect(store.account?.email, 'nisha@example.com');
 
     expect(find.text('About your baby'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextField, "Baby's name"), 'Anika');
@@ -768,6 +802,9 @@ void main() {
     // The whole flow, baby details included, back to Profile at the end.
     await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    expect(find.text("You're signed in"), findsOneWidget);
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(TextField, "Baby's name"), findsOneWidget);

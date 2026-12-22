@@ -1,5 +1,7 @@
 import 'dart:convert';
+import 'dart:math';
 
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -25,6 +27,7 @@ class EntryStore extends ChangeNotifier {
   static const _feedingsKey = 'feedings_v1';
   static const _babyNameKey = 'baby_name';
   static const _onboardedKey = 'onboarded';
+  static const _credentialsKey = 'credentials';
   static const _liveKey = 'live_timer';
   static const _appearanceKey = 'appearance';
   static const _birthDateKey = 'baby_birth_date';
@@ -231,6 +234,50 @@ class EntryStore extends ChangeNotifier {
   }
 
   /// Signs in on this device. Entries are kept either way.
+  /// Makes an account on this phone, with the password kept only as a
+  /// salted hash, and signs in. Until the sync server exists an account
+  /// lives on the phone it was made on.
+  Future<void> createAccount(Account account, String password) async {
+    final salt = base64Encode(List.generate(16, (_) => Random.secure().nextInt(256)));
+    await _prefs?.setString(
+      _credentialsKey,
+      jsonEncode({
+        ...account.toJson(),
+        'salt': salt,
+        'hash': _hash(password, salt),
+      }),
+    );
+    await signIn(account);
+  }
+
+  /// Logs in with an account made on this phone. Returns why it failed, or
+  /// null once signed in.
+  Future<String?> logIn(String email, String password) async {
+    final raw = _prefs?.getString(_credentialsKey);
+    final saved = raw == null ? null : jsonDecode(raw) as Map<String, dynamic>;
+    if (saved == null || (saved['email'] as String).toLowerCase() != email.trim().toLowerCase()) {
+      return 'There is no account for this email on this phone yet. Create one instead.';
+    }
+    if (_hash(password, saved['salt'] as String) != saved['hash']) {
+      return 'That password is not right.';
+    }
+    await signIn(Account.fromJson(saved));
+    return null;
+  }
+
+  /// Whether an account was made on this phone, to offer logging in.
+  bool get hasSavedAccount => _prefs?.containsKey(_credentialsKey) ?? false;
+
+  /// The password hashed with its salt many times over, so the stored value
+  /// can't be reversed quickly.
+  static String _hash(String password, String salt) {
+    var bytes = utf8.encode('$salt:$password');
+    for (var i = 0; i < 10000; i++) {
+      bytes = Uint8List.fromList(sha256.convert(bytes).bytes);
+    }
+    return base64Encode(bytes);
+  }
+
   Future<void> signIn(Account account) async {
     _account = account;
     notifyListeners();

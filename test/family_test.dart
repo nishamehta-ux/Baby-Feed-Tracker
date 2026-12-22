@@ -35,6 +35,20 @@ void main() {
     expect(cleanInviteCode(inviteLink('K7Q2MX')), 'K7Q2MX');
   });
 
+  test('the password is kept only as a salted hash', () async {
+    SharedPreferences.setMockInitialValues({});
+    final store = EntryStore();
+    await store.load();
+    await store.createAccount(const Account(name: 'Nisha', email: 'n@example.com'), 'anika2026');
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('credentials'), isNot(contains('anika2026')));
+    await store.signOut();
+    expect(await store.logIn('n@example.com', 'nope'), isNotNull);
+    expect(await store.logIn('other@example.com', 'anika2026'), isNotNull);
+    expect(await store.logIn('n@example.com', 'anika2026'), isNull);
+    expect(store.account?.name, 'Nisha');
+  });
+
   test('new entries are credited to whoever is signed in; edits keep the author', () async {
     SharedPreferences.setMockInitialValues({});
     final store = EntryStore();

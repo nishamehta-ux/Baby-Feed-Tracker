@@ -7,9 +7,11 @@ import '../models/summary.dart';
 import '../theme.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/common.dart';
+import 'account_form.dart';
 import 'profile_screen.dart';
 
-/// The first-time welcome: what the app does, then the baby's details. With
+/// The first-time welcome: what the app does, an account, then the baby's
+/// details (which need the account first). With
 /// [replay] (from Profile) it runs the same flow again and closes at the end.
 class OnboardingScreen extends StatefulWidget {
   const OnboardingScreen({super.key, required this.store, this.replay = false});
@@ -25,10 +27,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   final _pages = PageController();
   late final _name =
       TextEditingController(text: widget.store.babyName == 'My baby' ? '' : widget.store.babyName);
+  final _account = GlobalKey<AccountFormState>();
+  late bool _creating = !widget.store.hasSavedAccount;
   int _page = 0;
 
-  static const _count = 3;
+  static const _count = 4;
+  static const _accountPage = 2;
   bool get _last => _page == _count - 1;
+  bool get _signedIn => widget.store.account != null;
 
   @override
   void dispose() {
@@ -41,6 +47,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       duration: const Duration(milliseconds: 300), curve: Curves.easeOutCubic);
 
   Future<void> _next() async {
+    // The baby's details come once there's an account.
+    if (_page == _accountPage && !_signedIn) {
+      final ok = await _account.currentState?.submit() ?? false;
+      if (ok && mounted) _go(_page + 1);
+      return;
+    }
     if (!_last) return _go(_page + 1);
     FocusManager.instance.primaryFocus?.unfocus();
     await widget.store.setBabyName(_name.text);
@@ -53,6 +65,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   String get _cta => switch (_page) {
         0 => 'Get started',
+        _accountPage when !_signedIn => _creating ? 'Create account' : 'Log in',
         _ when !_last => 'Continue',
         _ => 'Start tracking',
       };
@@ -86,8 +99,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   Expanded(child: _Dots(count: _count, current: _page)),
                   SizedBox(
                     width: 64,
-                    child: !_last
-                        ? TextButton(onPressed: () => _go(_count - 1), child: const Text('Skip'))
+                    // Skip the introduction, not the account.
+                    child: _page < _accountPage
+                        ? TextButton(onPressed: () => _go(_accountPage), child: const Text('Skip'))
                         : null,
                   ),
                 ],
@@ -96,10 +110,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             Expanded(
               child: PageView(
                 controller: _pages,
+                // Buttons only, so a swipe can't get past the account.
+                physics: const NeverScrollableScrollPhysics(),
                 onPageChanged: (p) => setState(() => _page = p),
                 children: [
                   const _WelcomePage(),
                   const _FeaturesPage(),
+                  ListenableBuilder(
+                    listenable: widget.store,
+                    builder: (context, _) => _AccountPage(
+                      store: widget.store,
+                      formKey: _account,
+                      onModeChanged: (creating) => setState(() => _creating = creating),
+                    ),
+                  ),
                   ListenableBuilder(
                     listenable: widget.store,
                     builder: (context, _) => _BabyPage(store: widget.store, name: _name),
@@ -227,36 +251,12 @@ class _FeaturesPage extends StatelessWidget {
   const _FeaturesPage();
 
   static const _features = [
-    (
-      Icons.touch_app_rounded,
-      'Log in a tap',
-      'Breastfeeding with a timer for each side, bottles, pumping, diapers, sleep and routines.',
-    ),
-    (
-      Icons.view_timeline_rounded,
-      'See the day at a glance',
-      "Today shows the timeline, the day's totals and which side to start on next.",
-    ),
-    (
-      Icons.insights_rounded,
-      'Spot the patterns',
-      'Trends for the last 7 days or any month, with charts for weight, height and more.',
-    ),
-    (
-      Icons.calendar_month_rounded,
-      'Keep every appointment',
-      'Check-ups and vaccinations in a calendar, with notes from each visit.',
-    ),
-    (
-      Icons.health_and_safety_rounded,
-      'Ready for the doctor',
-      'A health passport with the latest weight, vaccines and medicines, shared in a tap.',
-    ),
-    (
-      Icons.group_add_rounded,
-      'Track together',
-      'Invite your partner, a grandparent or the nanny with a link.',
-    ),
+    (Icons.touch_app_rounded, 'Log feeds, diapers and sleep in a tap'),
+    (Icons.view_timeline_rounded, 'See every day on one timeline'),
+    (Icons.insights_rounded, 'Spot patterns in Trends'),
+    (Icons.calendar_month_rounded, 'Keep appointments and visit notes'),
+    (Icons.health_and_safety_rounded, 'Share a health passport with the doctor'),
+    (Icons.group_add_rounded, 'Track together with family'),
   ];
 
   @override
@@ -266,13 +266,12 @@ class _FeaturesPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text("Here's what you can do", style: Theme.of(context).textTheme.headlineMedium),
-          const SizedBox(height: 20),
-          for (final (icon, title, text) in _features)
+          Text('What you can do', style: Theme.of(context).textTheme.headlineMedium),
+          const SizedBox(height: 24),
+          for (final (icon, text) in _features)
             Padding(
-              padding: const EdgeInsets.only(bottom: 18),
+              padding: const EdgeInsets.only(bottom: 16),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
                     width: 44,
@@ -281,19 +280,44 @@ class _FeaturesPage extends StatelessWidget {
                     child: Icon(icon, size: 22, color: AppColors.onSelected),
                   ),
                   const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(title, style: Theme.of(context).textTheme.titleMedium),
-                        const SizedBox(height: 2),
-                        Text(text, style: TextStyle(color: AppColors.muted, height: 1.35)),
-                      ],
-                    ),
-                  ),
+                  Expanded(child: Text(text, style: Theme.of(context).textTheme.titleMedium)),
                 ],
               ),
             ),
+        ],
+      ),
+    );
+  }
+}
+
+/// An account before the baby's details: create one, or log in.
+class _AccountPage extends StatelessWidget {
+  const _AccountPage({required this.store, required this.formKey, required this.onModeChanged});
+
+  final EntryStore store;
+  final GlobalKey<AccountFormState> formKey;
+  final ValueChanged<bool> onModeChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final account = store.account;
+    return SingleChildScrollView(
+      padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(account == null ? 'Create your account' : "You're signed in",
+              style: Theme.of(context).textTheme.headlineMedium),
+          const SizedBox(height: 6),
+          Text(
+            account == null
+                ? 'Your name shows on what you log and on invites to family.'
+                : '${account.name} · ${account.email}',
+            style: TextStyle(color: AppColors.muted, height: 1.35),
+          ),
+          const SizedBox(height: 20),
+          if (account == null)
+            AccountForm(key: formKey, store: store, onModeChanged: onModeChanged),
         ],
       ),
     );
