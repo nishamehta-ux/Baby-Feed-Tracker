@@ -24,6 +24,7 @@ class EntryStore extends ChangeNotifier {
   // The key predates non-feeding entries; kept so existing data still loads.
   static const _feedingsKey = 'feedings_v1';
   static const _babyNameKey = 'baby_name';
+  static const _onboardedKey = 'onboarded';
   static const _liveKey = 'live_timer';
   static const _appearanceKey = 'appearance';
   static const _birthDateKey = 'baby_birth_date';
@@ -37,6 +38,7 @@ class EntryStore extends ChangeNotifier {
   SharedPreferences? _prefs;
   final List<Entry> _entries = [];
   String _babyName = 'My baby';
+  bool _onboarded = false;
   LiveTimer? _live;
   Appearance _appearance = Appearance.system;
   DateTime? _birthDate;
@@ -49,6 +51,9 @@ class EntryStore extends ChangeNotifier {
 
   List<Entry> get entries => List.unmodifiable(_entries);
   String get babyName => _babyName;
+
+  /// Whether the first-time welcome has been seen (or skipped).
+  bool get onboarded => _onboarded;
   Appearance get appearance => _appearance;
 
   /// The baby's date of birth, if set.
@@ -115,6 +120,9 @@ class EntryStore extends ChangeNotifier {
         list.map((e) => Entry.fromJson(e as Map<String, dynamic>)),
       );
     }
+    // People who used the app before the welcome existed have skipped it.
+    _onboarded =
+        _prefs!.getBool(_onboardedKey) ?? (raw != null || _prefs!.containsKey(_babyNameKey));
     _babyName = _prefs!.getString(_babyNameKey) ?? _babyName;
     _appearance =
         Appearance.values.asNameMap()[_prefs!.getString(_appearanceKey)] ?? Appearance.system;
@@ -187,6 +195,13 @@ class EntryStore extends ChangeNotifier {
     _babyName = name.trim().isEmpty ? 'My baby' : name.trim();
     notifyListeners();
     await _prefs?.setString(_babyNameKey, _babyName);
+  }
+
+  /// The welcome is done: from now on the app opens on Today.
+  Future<void> finishOnboarding() async {
+    _onboarded = true;
+    notifyListeners();
+    await _prefs?.setBool(_onboardedKey, true);
   }
 
   Future<void> setAppearance(Appearance appearance) async {

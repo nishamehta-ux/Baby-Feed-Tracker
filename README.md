@@ -6,6 +6,7 @@ A simple Flutter app for logging a baby's feeds, pumping, diapers, routines and 
 
 ## Features
 
+- **First-time welcome.** The first time the app opens: a welcome screen, *Here's what you can do* (logging, Today, Trends, the calendar, the health passport and inviting family), then *About your baby* (photo, name and date of birth, all optional and changeable in Profile). *Skip* goes straight to the baby's details; *Start tracking* opens Today, and the welcome doesn't come back. People who used the app before it existed don't see it. Profile has *What the app can do* to see the introduction again.
 - **Logging happens in drawers.** *Add an entry* opens a drawer to pick what to log; each kind opens a tall drawer with Close, the title and Save at the top, in its own colour.
   - Every drawer saves from a full-width **Save** button at the bottom of the form. Times are picked in one step (day and time on one wheel, with *Now*), durations on an hours-and-minutes wheel with quick picks (5 min … 1 h), and amounts in ml can be typed or stepped with − / +.
   - **Breastfeeding**: start, pause or switch the left and right timers, or tap the pencil to type a side's time. Or tap *Total time* to enter the whole feed's length at once (it counts towards the side under *Ended on*, left if none). A "Last side" tag marks where the previous feed ended. *Ended on* fills in from the last timer used.

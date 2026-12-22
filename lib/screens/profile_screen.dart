@@ -8,6 +8,7 @@ import '../theme.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/common.dart';
 import 'family_section.dart';
+import 'onboarding_screen.dart';
 import 'passport_screen.dart';
 
 /// The third tab: the baby's profile (photo, name, birth date), the app's
@@ -59,6 +60,15 @@ class ProfileScreen extends StatelessWidget {
                 const SectionLabel('Account'),
                 const SizedBox(height: 10),
                 _AccountCard(store: store),
+                const SizedBox(height: 16),
+                Center(
+                  child: TextButton.icon(
+                    onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
+                        builder: (_) => OnboardingScreen(store: store, tourOnly: true))),
+                    icon: const Icon(Icons.auto_awesome_rounded, size: 20),
+                    label: const Text('What the app can do'),
+                  ),
+                ),
               ],
             ),
           ),
@@ -106,39 +116,45 @@ Future<void> editBabyName(BuildContext context, EntryStore store) async {
   if (name != null) await store.setBabyName(name);
 }
 
+/// Picks the baby's photo from the gallery.
+Future<void> pickBabyPhoto(BuildContext context, EntryStore store) async {
+  final messenger = ScaffoldMessenger.of(context);
+  try {
+    // Kept small: the photo is stored on the device with the entries.
+    final file = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      maxWidth: 600,
+      maxHeight: 600,
+      imageQuality: 80,
+    );
+    if (file == null) return;
+    await store.setPhoto(await file.readAsBytes());
+  } catch (_) {
+    messenger.showSnackBar(const SnackBar(content: Text("Couldn't open your photos.")));
+  }
+}
+
+/// Picks the baby's date of birth.
+Future<void> pickBirthDate(BuildContext context, EntryStore store) async {
+  final today = dateOnly(DateTime.now());
+  final picked = await showDatePicker(
+    context: context,
+    initialDate: store.birthDate ?? today,
+    firstDate: DateTime(today.year - 6),
+    lastDate: today,
+    helpText: 'Date of birth',
+  );
+  if (picked != null) await store.setBirthDate(picked);
+}
+
 class _BabyCard extends StatelessWidget {
   const _BabyCard({required this.store});
 
   final EntryStore store;
 
-  Future<void> _pickPhoto(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-    try {
-      // Kept small: the photo is stored on the device with the entries.
-      final file = await ImagePicker().pickImage(
-        source: ImageSource.gallery,
-        maxWidth: 600,
-        maxHeight: 600,
-        imageQuality: 80,
-      );
-      if (file == null) return;
-      await store.setPhoto(await file.readAsBytes());
-    } catch (_) {
-      messenger.showSnackBar(const SnackBar(content: Text("Couldn't open your photos.")));
-    }
-  }
+  Future<void> _pickPhoto(BuildContext context) => pickBabyPhoto(context, store);
 
-  Future<void> _pickBirthDate(BuildContext context) async {
-    final today = dateOnly(DateTime.now());
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: store.birthDate ?? today,
-      firstDate: DateTime(today.year - 6),
-      lastDate: today,
-      helpText: 'Date of birth',
-    );
-    if (picked != null) await store.setBirthDate(picked);
-  }
+  Future<void> _pickBirthDate(BuildContext context) => pickBirthDate(context, store);
 
   @override
   Widget build(BuildContext context) {

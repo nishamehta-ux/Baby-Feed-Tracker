@@ -17,7 +17,7 @@ Future<EntryStore> _startApp(WidgetTester tester) async {
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
 
-  SharedPreferences.setMockInitialValues({});
+  SharedPreferences.setMockInitialValues({'onboarded': true});
   final store = EntryStore();
   await store.load();
   await tester.pumpWidget(BabyFeedTrackerApp(store: store));
@@ -398,6 +398,17 @@ void main() {
     await _openAdd(tester, 'Routine');
     await tester.tap(find.text('Sleep'));
     await tester.pump();
+    // Starting now, so it's on today whatever the time (a length typed with
+    // no start set ends now, which just after midnight starts yesterday).
+    final start = find.text('Start time');
+    await tester.ensureVisible(start);
+    await tester.pumpAndSettle();
+    await tester.tap(start);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Now'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Enter the time'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('45 min'));
@@ -716,6 +727,56 @@ void main() {
     expect(e.duration, const Duration(minutes: 15));
     // It just ended, so it doesn't end in the future.
     expect(e.end.isAfter(DateTime.now()), isFalse);
+  });
+
+  testWidgets('first time: welcome, what the app does, then the baby', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final store = EntryStore();
+    await store.load();
+    expect(store.onboarded, isFalse);
+    await tester.pumpWidget(BabyFeedTrackerApp(store: store));
+
+    expect(find.text('Welcome to\nOh baby baby!'), findsOneWidget);
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    expect(find.text("Here's what you can do"), findsOneWidget);
+    expect(find.text('Track together'), findsOneWidget);
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('About your baby'), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, "Baby's name"), 'Anika');
+    await tester.tap(find.text('Start tracking'));
+    await tester.pumpAndSettle();
+    expect(store.babyName, 'Anika');
+    expect(find.text('Add an entry'), findsOneWidget);
+
+    // It doesn't come back, and Profile can show the introduction again.
+    final again = EntryStore();
+    await again.load();
+    expect(again.onboarded, isTrue);
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    final tour = find.text('What the app can do');
+    await tester.ensureVisible(tour);
+    await tester.pumpAndSettle();
+    await tester.tap(tour);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('What the app can do'), findsOneWidget);
+  });
+
+  testWidgets('people with entries from before skip the welcome', (tester) async {
+    SharedPreferences.setMockInitialValues({'baby_name': 'Anika'});
+    final store = EntryStore();
+    await store.load();
+    expect(store.onboarded, isTrue);
   });
 
   testWidgets('trends switch to months', (tester) async {

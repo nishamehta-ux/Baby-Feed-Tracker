@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'data/entry_store.dart';
 import 'screens/main_shell.dart';
+import 'screens/onboarding_screen.dart';
 import 'theme.dart';
 
 Future<void> main() async {
@@ -58,7 +59,10 @@ class _BabyFeedTrackerAppState extends State<BabyFeedTrackerApp> with WidgetsBin
           title: 'Oh baby baby!',
           debugShowCheckedModeBanner: false,
           theme: buildTheme(),
-          home: MainShell(store: widget.store),
+          // First time: the welcome, then Today.
+          home: widget.store.onboarded
+              ? MainShell(store: widget.store)
+              : OnboardingScreen(store: widget.store),
         );
       },
     );
