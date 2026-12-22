@@ -200,6 +200,10 @@ class EntryStore extends ChangeNotifier {
     await _prefs?.setString(_babyNameKey, _babyName);
   }
 
+  /// Whether the baby's name and date of birth are set. Until they are,
+  /// Today asks for them.
+  bool get hasBabyDetails => _babyName != 'My baby' && _birthDate != null;
+
   /// The welcome is done: from now on the app opens on Today.
   Future<void> finishOnboarding() async {
     _onboarded = true;

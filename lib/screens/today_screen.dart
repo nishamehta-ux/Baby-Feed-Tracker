@@ -11,6 +11,7 @@ import '../widgets/quick_actions.dart';
 import '../widgets/timeline_tile.dart';
 import '../models/appointment.dart';
 import 'calendar_screen.dart';
+import 'baby_details_screen.dart';
 import 'entry_sheet.dart';
 
 /// Landing page: add a feeding, and the overview of one day (today by default).
@@ -85,6 +86,7 @@ class _TodayScreenState extends State<TodayScreen> {
                   const AppLogo(height: 22),
                   const SizedBox(height: 16),
                   _buildHeader(context),
+                  if (!store.hasBabyDetails) _AddBabyDetails(store: store),
                   ..._buildNextAppointment(context),
                   const SizedBox(height: 24),
                   if (store.live != null) ...[
@@ -466,6 +468,64 @@ class _SummaryChip extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Asks for the baby's name and date of birth until both are set, for when
+/// the welcome was left without them. It can't be dismissed.
+class _AddBabyDetails extends StatelessWidget {
+  const _AddBabyDetails({required this.store});
+
+  final EntryStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final named = store.babyName != 'My baby';
+    final title = named
+        ? "Add ${store.babyName}'s date of birth"
+        : store.birthDate == null
+            ? "Add your baby's details"
+            : "Add your baby's name";
+    return Padding(
+      padding: const EdgeInsets.only(top: 16),
+      child: Container(
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.tile),
+          border: Border.all(color: AppColors.primary, width: 1.5),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.child_care_rounded, color: AppColors.primary),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(title, style: Theme.of(context).textTheme.titleMedium),
+                ),
+              ],
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Finish setting up: their age shapes Today, Trends and the health passport.',
+              style: TextStyle(color: AppColors.muted, height: 1.35),
+            ),
+            const SizedBox(height: 12),
+            FilledButton(
+              onPressed: () => Navigator.of(context)
+                  .push(MaterialPageRoute<void>(builder: (_) => BabyDetailsScreen(store: store))),
+              style: FilledButton.styleFrom(
+                minimumSize: const Size.fromHeight(44),
+                shape: const StadiumBorder(),
+              ),
+              child: const Text('Add details'),
+            ),
+          ],
+        ),
       ),
     );
   }

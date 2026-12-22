@@ -782,11 +782,21 @@ void main() {
     expect(store.account?.email, 'nisha@example.com');
 
     expect(find.text('About your baby'), findsOneWidget);
+    // The name and date of birth are needed to start.
     await tester.enterText(find.widgetWithText(TextField, "Baby's name"), 'Anika');
     await tester.tap(find.text('Start tracking'));
     await tester.pumpAndSettle();
+    expect(find.text("Add your baby's date of birth."), findsOneWidget);
+    await tester.tap(find.text('Date of birth'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start tracking'));
+    await tester.pumpAndSettle();
     expect(store.babyName, 'Anika');
+    expect(store.hasBabyDetails, isTrue);
     expect(find.text('Add an entry'), findsOneWidget);
+    expect(find.text('Add details'), findsNothing);
 
     // It doesn't come back, and Profile can show the introduction again.
     final again = EntryStore();
@@ -853,5 +863,45 @@ void main() {
     final now = DateTime.now();
     final endOfLastMonth = DateTime(now.year, now.month, 0);
     expect(find.text('7 days to ${DateFormat('d MMM').format(endOfLastMonth)}'), findsOneWidget);
+  });
+
+  testWidgets('leaving the baby out of the welcome: Today asks until it is added', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+    SharedPreferences.setMockInitialValues({});
+    final store = EntryStore();
+    await store.load();
+    await store.createAccount(const Account(name: 'Nisha', email: 'n@example.com'), 'anika2026');
+    await tester.pumpWidget(BabyFeedTrackerApp(store: store));
+
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Continue'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text("I'll add these later"));
+    await tester.pumpAndSettle();
+    expect(store.onboarded, isTrue);
+    expect(find.text("Add your baby's details"), findsOneWidget);
+
+    await tester.tap(find.text('Add details'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text("Add your baby's name and date of birth."), findsOneWidget);
+    await tester.enterText(find.widgetWithText(TextField, "Baby's name"), 'Anika');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text("Add your baby's date of birth."), findsOneWidget);
+    await tester.tap(find.text('Date of birth'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    expect(store.babyName, 'Anika');
+    expect(find.text('Add details'), findsNothing);
+    expect(find.text('Add an entry'), findsOneWidget);
   });
 }

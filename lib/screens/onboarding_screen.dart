@@ -29,6 +29,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       TextEditingController(text: widget.store.babyName == 'My baby' ? '' : widget.store.babyName);
   final _account = GlobalKey<AccountFormState>();
   late bool _creating = !widget.store.hasSavedAccount;
+  String? _babyError;
   int _page = 0;
 
   static const _count = 4;
@@ -55,7 +56,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
     if (!_last) return _go(_page + 1);
     FocusManager.instance.primaryFocus?.unfocus();
+    final missing = babyDetailsMissing(_name.text, widget.store.birthDate);
+    setState(() => _babyError = missing);
+    if (missing != null) return;
     await widget.store.setBabyName(_name.text);
+    await _done();
+  }
+
+  /// Leaves the welcome without the baby's details: Today asks for them.
+  Future<void> _later() async {
+    FocusManager.instance.primaryFocus?.unfocus();
+    if (_name.text.trim().isNotEmpty) await widget.store.setBabyName(_name.text);
+    await _done();
+  }
+
+  Future<void> _done() async {
     if (widget.replay) {
       if (mounted) Navigator.of(context).pop();
       return;
@@ -126,13 +141,14 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   ),
                   ListenableBuilder(
                     listenable: widget.store,
-                    builder: (context, _) => _BabyPage(store: widget.store, name: _name),
+                    builder: (context, _) =>
+                        BabyDetailsForm(store: widget.store, name: _name, error: _babyError),
                   ),
                 ],
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 16),
+              padding: EdgeInsets.fromLTRB(24, 8, 24, _last ? 4 : 16),
               child: FilledButton(
                 onPressed: _next,
                 style: FilledButton.styleFrom(
@@ -142,6 +158,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: Text(_cta),
               ),
             ),
+            if (_last)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: TextButton(onPressed: _later, child: const Text("I'll add these later")),
+              ),
           ],
         ),
       ),
@@ -324,11 +345,16 @@ class _AccountPage extends StatelessWidget {
   }
 }
 
-class _BabyPage extends StatelessWidget {
-  const _BabyPage({required this.store, required this.name});
+/// The baby's photo, name and date of birth, for the welcome and for the
+/// details screen Today opens when they're missing.
+class BabyDetailsForm extends StatelessWidget {
+  const BabyDetailsForm({super.key, required this.store, required this.name, this.error});
 
   final EntryStore store;
   final TextEditingController name;
+
+  /// What's still missing, shown under the fields.
+  final String? error;
 
   @override
   Widget build(BuildContext context) {
@@ -341,8 +367,8 @@ class _BabyPage extends StatelessWidget {
           Text('About your baby', style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: 6),
           Text(
-            'Their age shows on Today and in the health passport. You can change these any '
-            'time in Profile.',
+            'Their name and age show on Today and in the health passport. The photo is '
+            'optional, and you can change any of it in Profile.',
             style: TextStyle(color: AppColors.muted, height: 1.35),
           ),
           const SizedBox(height: 24),
@@ -423,8 +449,21 @@ class _BabyPage extends StatelessWidget {
               ),
             ),
           ),
+          if (error != null) ...[
+            const SizedBox(height: 12),
+            Text(error!, style: TextStyle(color: AppColors.danger)),
+          ],
         ],
       ),
     );
   }
+}
+
+/// Why the baby's details can't be saved yet, or null when they can.
+String? babyDetailsMissing(String name, DateTime? birth) {
+  final noName = name.trim().isEmpty;
+  if (noName && birth == null) return "Add your baby's name and date of birth.";
+  if (noName) return "Add your baby's name.";
+  if (birth == null) return "Add your baby's date of birth.";
+  return null;
 }
