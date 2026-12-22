@@ -32,8 +32,6 @@ class Passport {
     required this.totals,
     required this.sleepPerDay,
     this.visits = const [],
-    this.foods = const [],
-    this.reactions = const [],
   });
 
   final String babyName;
@@ -64,12 +62,6 @@ class Passport {
 
   /// The latest past appointments with visit notes, newest first.
   final List<Appointment> visits;
-
-  /// Every food tried, with the day it was first given; newest first.
-  final List<({String name, DateTime first})> foods;
-
-  /// Meals after which a reaction was noted, newest first.
-  final List<Entry> reactions;
 
   static const _measurementOrder = ['Weight', 'Height', 'Head size', 'Temperature'];
 
@@ -146,25 +138,7 @@ class Passport {
         .where((e) => e.type == EntryType.routine && e.title == 'Sleep')
         .fold(Duration.zero, (sum, e) => sum + e.duration);
 
-    // Foods by the first time they were given, and meals with a reaction.
-    final meals = entries.where((e) => e.type == EntryType.meal).toList()
-      ..sort((a, b) => a.start.compareTo(b.start));
-    final firstTried = <String, DateTime>{};
-    for (final m in meals) {
-      for (final f in m.foods) {
-        firstTried.putIfAbsent(f.toLowerCase(), () => m.start);
-      }
-    }
-    final names = {
-      for (final m in meals)
-        for (final f in m.foods) f.toLowerCase(): f
-    };
-
     return Passport(
-      foods: [
-        for (final MapEntry(:key, :value) in firstTried.entries) (name: names[key]!, first: value),
-      ]..sort((a, b) => b.first.compareTo(a.first)),
-      reactions: meals.where((m) => m.reaction.isNotEmpty).toList().reversed.toList(),
       babyName: babyName,
       birthDate: birthDate,
       generatedAt: now,
@@ -233,21 +207,6 @@ class Passport {
           '${m.times > 1 ? ' (since ${date.format(m.first)})' : ''}');
     }
 
-    if (foods.isNotEmpty) {
-      b
-        ..writeln()
-        ..writeln('FOODS TRIED')
-        ..writeln(
-            [for (final f in foods.reversed) '${f.name} (${date.format(f.first)})'].join(', '));
-      b
-        ..writeln()
-        ..writeln('REACTIONS AFTER FOOD');
-      if (reactions.isEmpty) b.writeln('None noted');
-      for (final m in reactions) {
-        b.writeln('${date.format(m.start)}: ${m.reaction} after ${m.foods.join(', ')}');
-      }
-    }
-
     if (visits.isNotEmpty) {
       b
         ..writeln()
@@ -298,10 +257,6 @@ class Passport {
           detail: bottles(raw.breastMilkCount),
         ),
       if (raw.pumpCount > 0) (label: 'Pumped', value: '${a.pumpMl} ml a day', detail: null),
-      if (raw.mealCount > 0)
-        (label: 'Meals', value: '${perDay(raw.mealCount, days)} a day', detail: null),
-      if (raw.drinkCount > 0)
-        (label: 'Water and other drinks', value: '${a.drinkMl} ml a day', detail: null),
       (
         label: 'Diapers',
         value: '${perDay(raw.diaperCount, days)} a day',

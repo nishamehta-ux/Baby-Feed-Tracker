@@ -230,8 +230,7 @@ class _FeaturesPage extends StatelessWidget {
     (
       Icons.touch_app_rounded,
       'Log in a tap',
-      'Breastfeeding with a timer for each side, bottles, pumping, diapers, sleep and '
-          'routines, then meals and first foods once they start solids.',
+      'Breastfeeding with a timer for each side, bottles, pumping, diapers, sleep and routines.',
     ),
     (
       Icons.view_timeline_rounded,

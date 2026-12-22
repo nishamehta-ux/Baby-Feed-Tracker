@@ -431,12 +431,6 @@ class _TrendsScreenState extends State<TrendsScreen> {
               (v) => '${v.round()} ml'),
           row(EntryType.pump, 'Pumped', (t) => t.pumpMl.toDouble(), (v) => '${v.round()} ml'),
           row(EntryType.diaper, 'Diapers', (t) => t.diaperCount.toDouble(), _perDay),
-          // Meals and drinks once the baby has started solids.
-          if (widget.store.eatsSolids || current.totals.mealCount > 0)
-            row(EntryType.meal, 'Meals', (t) => t.mealCount.toDouble(), _perDay),
-          if (widget.store.eatsSolids || current.totals.drinkCount > 0)
-            row(EntryType.drink, 'Water and other drinks', (t) => t.drinkMl.toDouble(),
-                (v) => '${v.round()} ml'),
           const SizedBox(height: 4),
           Text(
             _isWeek
@@ -509,9 +503,7 @@ class _PeriodAverage {
   final Totals totals;
   final int days;
 
-  bool get isEmpty =>
-      totals.count + totals.pumpCount + totals.diaperCount + totals.mealCount + totals.drinkCount ==
-      0;
+  bool get isEmpty => totals.count + totals.pumpCount + totals.diaperCount == 0;
 
   double of(double Function(Totals t) measure) => measure(totals) / days;
 }
@@ -616,8 +608,6 @@ List<Widget> _totalItems(Totals t) => [
       if (t.anyBottleCount > 0) _TotalItem(EntryType.bottle, '${t.totalMl} ml'),
       if (t.pumpCount > 0) _TotalItem(EntryType.pump, '${t.pumpMl} ml'),
       if (t.diaperCount > 0) _TotalItem(EntryType.diaper, '${t.diaperCount}'),
-      if (t.mealCount > 0) _TotalItem(EntryType.meal, '${t.mealCount}'),
-      if (t.drinkCount > 0) _TotalItem(EntryType.drink, '${t.drinkMl} ml'),
     ];
 
 /// Routines and Other for a day, grouped by name: total time for timed

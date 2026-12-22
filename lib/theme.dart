@@ -68,11 +68,8 @@ class AppColors {
   static Color forType(EntryType type) => switch (type) {
         EntryType.breast ||
         EntryType.bottle ||
-        EntryType.breastMilk ||
-        EntryType.drink =>
+        EntryType.breastMilk =>
           _pick(const Color(0xFFE8CFC0), const Color(0xFF5C4A40)),
-        // Meals: a warm oat, set apart from milk feeds.
-        EntryType.meal => _pick(const Color(0xFFEFE1C2), const Color(0xFF574B33)),
         EntryType.pump => _pick(const Color(0xFFC9DAE5), const Color(0xFF3D5566)),
         EntryType.diaper => _pick(const Color(0xFFCBDFD8), const Color(0xFF3C5850)),
         EntryType.routine => _pick(const Color(0xFFDDD5EA), const Color(0xFF4E4865)),
@@ -99,10 +96,8 @@ class AppColors {
   static Color lineForType(EntryType type) => switch (type) {
         EntryType.breast ||
         EntryType.bottle ||
-        EntryType.breastMilk ||
-        EntryType.drink =>
+        EntryType.breastMilk =>
           _pick(const Color(0xFF8E6A57), const Color(0xFFD9B8A6)),
-        EntryType.meal => _pick(const Color(0xFF85692C), const Color(0xFFDCC387)),
         EntryType.pump => _pick(const Color(0xFF4F7189), const Color(0xFFA9C3D6)),
         EntryType.diaper => _pick(const Color(0xFF4F7A6C), const Color(0xFFA8CFC2)),
         EntryType.routine => _pick(const Color(0xFF6E6290), const Color(0xFFB8ADD2)),

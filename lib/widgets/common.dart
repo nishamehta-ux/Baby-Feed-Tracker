@@ -85,8 +85,6 @@ IconData iconForType(EntryType type) => switch (type) {
       EntryType.diaper => Icons.baby_changing_station_rounded,
       EntryType.routine => Icons.wb_sunny_rounded,
       EntryType.other => Icons.edit_note_rounded,
-      EntryType.meal => Icons.rice_bowl_rounded,
-      EntryType.drink => Icons.local_cafe_rounded,
     };
 
 /// A circle in the entry's colour with its icon. [icon] overrides the

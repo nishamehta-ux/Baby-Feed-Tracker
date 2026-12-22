@@ -7,7 +7,6 @@ import '../models/entry.dart';
 import '../models/live_timer.dart';
 import '../models/summary.dart';
 import '../theme.dart';
-import '../screens/entry_sheet.dart';
 import 'common.dart';
 
 /// The side to start on: the other one from where the last feed ended.
@@ -41,7 +40,6 @@ class QuickActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final side = nextSide(store);
     final lastBottle = store.lastWhere((e) => e.isBottle);
-    final lastMeal = store.lastWhere((e) => e.type == EntryType.meal);
     Entry plain(DateTime now, EntryType type, {DiaperKind? diaper, int ml = 0}) => Entry(
           id: store.newId(),
           type: type,
@@ -85,19 +83,6 @@ class QuickActions extends StatelessWidget {
             title: 'Bottle ${lastBottle.amountMl} ml',
             subtitle: lastBottle.type.shortLabel,
             onTap: () => _log((now) => plain(now, lastBottle.type, ml: lastBottle.amountMl)),
-          )
-        ),
-      if (store.eatsSolids)
-        (
-          used((e) => e.type == EntryType.meal),
-          _Tile(
-            type: EntryType.meal,
-            title: 'Meal',
-            subtitle: lastMeal == null || lastMeal.foods.isEmpty
-                ? 'First foods'
-                : 'Last: ${lastMeal.foods.first}'
-                    '${lastMeal.foods.length > 1 ? ' +${lastMeal.foods.length - 1}' : ''}',
-            onTap: () => showEntrySheet(context, store, type: EntryType.meal),
           )
         ),
       (

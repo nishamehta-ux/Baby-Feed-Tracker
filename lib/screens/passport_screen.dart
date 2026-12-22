@@ -131,33 +131,6 @@ class _PassportScreenState extends State<PassportScreen> {
                             ),
                         ],
                       ),
-                      if (p.foods.isNotEmpty)
-                        _Section(
-                          title: 'Foods and reactions',
-                          footnote: '${p.foods.length} foods tried so far.',
-                          children: [
-                            for (final m in p.reactions)
-                              _Line(
-                                icon: Icons.warning_amber_rounded,
-                                title: m.reaction,
-                                detail: 'After ${m.foods.join(', ')}',
-                                trailing: DateFormat('d MMM yyyy').format(m.start),
-                              ),
-                            if (p.reactions.isEmpty)
-                              _Line(
-                                icon: Icons.check_circle_outline_rounded,
-                                title: 'No reactions noted',
-                                trailing: '',
-                              ),
-                            for (final f in p.foods.take(8))
-                              _Line(
-                                icon: Icons.rice_bowl_rounded,
-                                title: f.name,
-                                detail: 'First tried',
-                                trailing: DateFormat('d MMM yyyy').format(f.first),
-                              ),
-                          ],
-                        ),
                       if (p.visits.isNotEmpty)
                         _Section(
                           title: 'Recent visits',
@@ -268,8 +241,6 @@ class _PassportScreenState extends State<PassportScreen> {
     if (line.startsWith('Pumped')) return iconForType(EntryType.pump);
     if (line.startsWith('Diapers')) return iconForType(EntryType.diaper);
     if (line.startsWith('Sleep')) return Icons.bedtime_rounded;
-    if (line.startsWith('Meals')) return iconForType(EntryType.meal);
-    if (line.startsWith('Water')) return iconForType(EntryType.drink);
     return Icons.restaurant_rounded;
   }
 }

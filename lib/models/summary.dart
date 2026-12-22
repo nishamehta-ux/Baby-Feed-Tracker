@@ -29,9 +29,6 @@ class Totals {
     this.bothCount = 0,
     this.routines = const [],
     this.others = const [],
-    this.mealCount = 0,
-    this.drinkMl = 0,
-    this.drinkCount = 0,
   });
 
   /// Number of feedings (breast, formula and breast milk).
@@ -65,13 +62,6 @@ class Totals {
   final List<Entry> routines;
   final List<Entry> others;
 
-  /// Solid food meals.
-  final int mealCount;
-
-  /// Water and other drinks, apart from milk feeds.
-  final int drinkMl;
-  final int drinkCount;
-
   int get totalMl => bottleMl + breastMilkMl;
   int get anyBottleCount => bottleCount + breastMilkCount;
 
@@ -79,7 +69,7 @@ class Totals {
     var count = 0, breastCount = 0, bottleCount = 0, milkCount = 0, pumpCount = 0;
     var diapers = 0, wet = 0, dirty = 0, both = 0;
     var breast = Duration.zero, left = Duration.zero, right = Duration.zero;
-    var bottle = 0, milk = 0, pumped = 0, meals = 0, drunk = 0, drinks = 0;
+    var bottle = 0, milk = 0, pumped = 0;
     final routines = <Entry>[], others = <Entry>[];
     for (final e in entries) {
       if (e.type.isFeeding) count++;
@@ -107,11 +97,6 @@ class Totals {
           routines.add(e);
         case EntryType.other:
           others.add(e);
-        case EntryType.meal:
-          meals++;
-        case EntryType.drink:
-          drinks++;
-          drunk += e.amountMl;
       }
     }
     return Totals(
@@ -132,9 +117,6 @@ class Totals {
       bothCount: both,
       routines: routines,
       others: others,
-      mealCount: meals,
-      drinkMl: drunk,
-      drinkCount: drinks,
     );
   }
 
@@ -148,7 +130,6 @@ class Totals {
           breastMilkMl: (breastMilkMl / days).round(),
           pumpMl: (pumpMl / days).round(),
           diaperCount: (diaperCount / days).round(),
-          drinkMl: (drinkMl / days).round(),
         );
 }
 
@@ -208,11 +189,7 @@ String formatClock(Duration d) {
 /// The name to show for [e] in lists: its routine or what was logged, for
 /// those kinds, else the kind of entry.
 String entryTitle(Entry e) => switch (e.type) {
-      EntryType.routine ||
-      EntryType.other ||
-      EntryType.drink =>
-        e.title.isEmpty ? e.type.label : e.title,
-      EntryType.meal => e.foods.isEmpty ? 'Meal' : e.foods.join(', '),
+      EntryType.routine || EntryType.other => e.title.isEmpty ? e.type.label : e.title,
       _ => e.type.label,
     };
 
@@ -235,14 +212,6 @@ String entryDetail(Entry e) {
       ].join(' · ');
     case EntryType.diaper:
       return [e.diaper?.label ?? '', if (e.rash) 'rash'].where((s) => s.isNotEmpty).join(' · ');
-    case EntryType.meal:
-      return [
-        if (e.portion != null) e.portion!.label,
-        if (e.mood != null) e.mood!.label,
-        if (e.reaction.isNotEmpty) 'Reaction: ${e.reaction.toLowerCase()}',
-      ].join(' · ');
-    case EntryType.drink:
-      return e.amountMl > 0 ? '${e.amountMl} ml' : '';
     case EntryType.routine || EntryType.other:
       // Routines and Other may be timed, e.g. a nap or a doctor visit.
       return [
@@ -260,20 +229,14 @@ List<Entry> entriesBetween(Iterable<Entry> all, DateTime from, DateTime to) =>
 /// The baby's age on [now]: "3 days old", "5 weeks old", "4 months old" or
 /// "1 year 2 months old".
 String ageText(DateTime birth, DateTime now) {
-  final months = ageInMonths(birth, now);
   final days = dateOnly(now).difference(dateOnly(birth)).inDays;
   if (days < 0) return 'Not born yet';
   if (days < 14) return days == 1 ? '1 day old' : '$days days old';
   if (days < 56) return '${days ~/ 7} weeks old';
+  var months = (now.year - birth.year) * 12 + now.month - birth.month;
+  if (now.day < birth.day) months--;
   if (months < 24) return months == 1 ? '1 month old' : '$months months old';
   final years = months ~/ 12, rest = months % 12;
   final y = years == 1 ? '1 year' : '$years years';
   return rest == 0 ? '$y old' : '$y $rest month${rest == 1 ? '' : 's'} old';
-}
-
-/// Whole months from [birth] to [now].
-int ageInMonths(DateTime birth, DateTime now) {
-  var months = (now.year - birth.year) * 12 + now.month - birth.month;
-  if (now.day < birth.day) months--;
-  return months;
 }
