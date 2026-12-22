@@ -760,16 +760,22 @@ void main() {
     expect(again.onboarded, isTrue);
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
-    final tour = find.text('What the app can do');
-    await tester.ensureVisible(tour);
+    final replay = find.text('See the welcome again');
+    await tester.ensureVisible(replay);
     await tester.pumpAndSettle();
-    await tester.tap(tour);
+    await tester.tap(replay);
     await tester.pumpAndSettle();
+    // The whole flow, baby details included, back to Profile at the end.
     await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Done'));
+    await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text('What the app can do'), findsOneWidget);
+    expect(find.widgetWithText(TextField, "Baby's name"), findsOneWidget);
+    expect(find.text('Anika'), findsOneWidget);
+    await tester.tap(find.text('Start tracking'));
+    await tester.pumpAndSettle();
+    expect(find.text('See the welcome again'), findsOneWidget);
+    expect(store.babyName, 'Anika');
   });
 
   testWidgets('people with entries from before skip the welcome', (tester) async {

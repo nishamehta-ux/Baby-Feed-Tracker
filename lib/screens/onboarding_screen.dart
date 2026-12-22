@@ -10,12 +10,12 @@ import '../widgets/common.dart';
 import 'profile_screen.dart';
 
 /// The first-time welcome: what the app does, then the baby's details. With
-/// [tourOnly] (from Profile) it shows just the introduction and closes.
+/// [replay] (from Profile) it runs the same flow again and closes at the end.
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key, required this.store, this.tourOnly = false});
+  const OnboardingScreen({super.key, required this.store, this.replay = false});
 
   final EntryStore store;
-  final bool tourOnly;
+  final bool replay;
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -27,7 +27,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       TextEditingController(text: widget.store.babyName == 'My baby' ? '' : widget.store.babyName);
   int _page = 0;
 
-  int get _count => widget.tourOnly ? 2 : 3;
+  static const _count = 3;
   bool get _last => _page == _count - 1;
 
   @override
@@ -42,16 +42,19 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   Future<void> _next() async {
     if (!_last) return _go(_page + 1);
-    if (widget.tourOnly) return Navigator.of(context).pop();
     FocusManager.instance.primaryFocus?.unfocus();
     await widget.store.setBabyName(_name.text);
+    if (widget.replay) {
+      if (mounted) Navigator.of(context).pop();
+      return;
+    }
     await widget.store.finishOnboarding();
   }
 
   String get _cta => switch (_page) {
         0 => 'Get started',
         _ when !_last => 'Continue',
-        _ => widget.tourOnly ? 'Done' : 'Start tracking',
+        _ => 'Start tracking',
       };
 
   @override
@@ -67,9 +70,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   SizedBox(
                     width: 64,
-                    child: _page > 0 || widget.tourOnly
+                    child: _page > 0 || widget.replay
                         ? IconButton(
-                            tooltip: widget.tourOnly && _page == 0 ? 'Close' : 'Back',
+                            tooltip: _page == 0 ? 'Close' : 'Back',
                             onPressed: _page == 0
                                 ? () => Navigator.of(context).pop()
                                 : () => _go(_page - 1),
@@ -83,7 +86,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   Expanded(child: _Dots(count: _count, current: _page)),
                   SizedBox(
                     width: 64,
-                    child: !_last && !widget.tourOnly
+                    child: !_last
                         ? TextButton(onPressed: () => _go(_count - 1), child: const Text('Skip'))
                         : null,
                   ),
@@ -97,11 +100,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 children: [
                   const _WelcomePage(),
                   const _FeaturesPage(),
-                  if (!widget.tourOnly)
-                    ListenableBuilder(
-                      listenable: widget.store,
-                      builder: (context, _) => _BabyPage(store: widget.store, name: _name),
-                    ),
+                  ListenableBuilder(
+                    listenable: widget.store,
+                    builder: (context, _) => _BabyPage(store: widget.store, name: _name),
+                  ),
                 ],
               ),
             ),

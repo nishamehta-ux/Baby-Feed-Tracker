@@ -68,9 +68,9 @@ class ProfileScreen extends StatelessWidget {
                 Center(
                   child: TextButton.icon(
                     onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(
-                        builder: (_) => OnboardingScreen(store: store, tourOnly: true))),
+                        builder: (_) => OnboardingScreen(store: store, replay: true))),
                     icon: const Icon(Icons.auto_awesome_rounded, size: 20),
-                    label: const Text('What the app can do'),
+                    label: const Text('See the welcome again'),
                   ),
                 ),
               ],
