@@ -6,7 +6,13 @@ enum EntryType {
   pump('Pumping', 'Pumping'),
   diaper('Diaper', 'Diaper'),
   routine('Routine', 'Routine'),
-  other('Other', 'Other');
+  other('Other', 'Other'),
+
+  /// Solid food, once the baby has started (see EntryStore.eatsSolids).
+  meal('Meal', 'Meal'),
+
+  /// Water or another drink from a cup or bottle; [Entry.title] says which.
+  drink('Drink', 'Drink');
 
   const EntryType(this.label, this.shortLabel);
 
@@ -18,6 +24,30 @@ enum EntryType {
 }
 
 enum BreastSide { left, right }
+
+/// How much of a meal was eaten.
+enum MealPortion {
+  taste('A taste'),
+  some('Some'),
+  half('Half'),
+  most('Most'),
+  all('All of it');
+
+  const MealPortion(this.label);
+
+  final String label;
+}
+
+/// How the baby took to a meal.
+enum MealMood {
+  loved('Loved it'),
+  ok('OK'),
+  refused('Refused');
+
+  const MealMood(this.label);
+
+  final String label;
+}
 
 /// What was in a diaper. Wet and dirty together is [both].
 enum DiaperKind {
@@ -53,6 +83,10 @@ class Entry {
     this.unit = '',
     this.notes = '',
     this.by = '',
+    this.foods = const [],
+    this.portion,
+    this.mood,
+    this.reaction = '',
   });
 
   final String id;
@@ -90,6 +124,14 @@ class Entry {
   /// Who logged it (their name), when someone was signed in.
   final String by;
 
+  /// Meal: what was eaten, how much, and how it went.
+  final List<String> foods;
+  final MealPortion? portion;
+  final MealMood? mood;
+
+  /// Meal: any reaction seen ("Rash, Vomiting"), or "" for none.
+  final String reaction;
+
   /// This entry with [by] set.
   Entry withAuthor(String name) => Entry(
         id: id,
@@ -109,6 +151,10 @@ class Entry {
         unit: unit,
         notes: notes,
         by: name,
+        foods: foods,
+        portion: portion,
+        mood: mood,
+        reaction: reaction,
       );
 
   bool get isBottle => type.isBottle;
@@ -143,6 +189,10 @@ class Entry {
         'unit': unit,
         'notes': notes,
         if (by.isNotEmpty) 'by': by,
+        if (foods.isNotEmpty) 'foods': foods,
+        if (portion != null) 'portion': portion!.name,
+        if (mood != null) 'mood': mood!.name,
+        if (reaction.isNotEmpty) 'reaction': reaction,
       };
 
   /// Reads entries saved by any version of the app; fields added later
@@ -166,5 +216,9 @@ class Entry {
         unit: json['unit'] as String? ?? '',
         notes: json['notes'] as String? ?? '',
         by: json['by'] as String? ?? '',
+        foods: [for (final f in json['foods'] as List<dynamic>? ?? const []) f as String],
+        portion: MealPortion.values.asNameMap()[json['portion']],
+        mood: MealMood.values.asNameMap()[json['mood']],
+        reaction: json['reaction'] as String? ?? '',
       );
 }

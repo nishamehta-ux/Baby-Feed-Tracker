@@ -38,9 +38,15 @@ Future<void> showAddMenu(BuildContext context, EntryStore store) async {
             ),
             _MenuOption(type: EntryType.breast, title: 'Breastfeeding', subtitle: 'Time each side'),
             _MenuOption(
-                type: EntryType.bottle,
-                title: 'Bottle feeding',
-                subtitle: 'Formula or breast milk'),
+              type: EntryType.bottle,
+              title: store.eatsSolids ? 'Bottle or cup' : 'Bottle feeding',
+              subtitle:
+                  store.eatsSolids ? 'Formula, breast milk or water' : 'Formula or breast milk',
+            ),
+            // Meals join the list once the baby has started solids.
+            if (store.eatsSolids)
+              _MenuOption(
+                  type: EntryType.meal, title: 'Meal', subtitle: 'Solid food and how it went'),
             _MenuOption(type: EntryType.pump, title: 'Pumping', subtitle: 'Time and amount pumped'),
             _MenuOption(type: EntryType.diaper, title: 'Diaper', subtitle: 'Wet, dirty or dry'),
             _MenuOption(
@@ -149,7 +155,15 @@ class _EntrySheetState extends State<EntrySheet> {
   bool _dry = false;
   bool _rash = false;
 
-  // Routine and Other.
+  // Meal.
+  final List<String> _foods = [];
+  late final TextEditingController _foodText;
+  MealPortion? _portion;
+  MealMood? _mood;
+  bool _hadReaction = false;
+  final Set<String> _reactions = {};
+
+  // Routine, Other and drinks.
   String _title = '';
   bool _customTitle = false;
   late final TextEditingController _titleText;
@@ -172,6 +186,7 @@ class _EntrySheetState extends State<EntrySheet> {
     _titleText = TextEditingController();
     _valueText = TextEditingController(text: e?.value ?? '');
     _unitText = TextEditingController(text: e?.unit ?? '');
+    _foodText = TextEditingController();
     if (e == null) return;
     switch (e.type) {
       case EntryType.breast:
@@ -209,6 +224,15 @@ class _EntrySheetState extends State<EntrySheet> {
         _title = e.title;
         _customTitle = otherPresetFor(e.title) == null;
         _titleText.text = _customTitle ? e.title : '';
+      case EntryType.meal:
+        _foods.addAll(e.foods);
+        _portion = e.portion;
+        _mood = e.mood;
+        _hadReaction = e.reaction.isNotEmpty;
+        _reactions.addAll(e.reaction.split(', ').where((r) => r.isNotEmpty));
+      case EntryType.drink:
+        _amountMl = e.amountMl;
+        _title = e.title;
     }
   }
 
@@ -219,6 +243,7 @@ class _EntrySheetState extends State<EntrySheet> {
     _titleText.dispose();
     _valueText.dispose();
     _unitText.dispose();
+    _foodText.dispose();
     super.dispose();
   }
 
@@ -505,8 +530,11 @@ class _EntrySheetState extends State<EntrySheet> {
   /// The amount of the last bottle with the same contents, for the shortcut.
   int? get _lastBottleAmount {
     if (_isEditing) return null;
-    final last =
-        widget.store.lastWhere((e) => e.type == _type) ?? widget.store.lastWhere((e) => e.isBottle);
+    // A drink only suggests the same drink's last amount.
+    final last = _type == EntryType.drink
+        ? widget.store.lastWhere((e) => e.type == _type && e.title == _title)
+        : widget.store.lastWhere((e) => e.type == _type) ??
+            widget.store.lastWhere((e) => e.isBottle);
     return last?.amountMl;
   }
 
@@ -516,7 +544,8 @@ class _EntrySheetState extends State<EntrySheet> {
       _notes.text.isNotEmpty ||
       switch (_type) {
         EntryType.breast => _breastTotal > Duration.zero,
-        EntryType.bottle || EntryType.breastMilk => _amountMl > 0,
+        EntryType.bottle || EntryType.breastMilk || EntryType.drink => _amountMl > 0,
+        EntryType.meal => _allFoods.isNotEmpty || _portion != null || _mood != null,
         EntryType.pump => _timerElapsed > Duration.zero || _pumpTotalMl > 0,
         EntryType.diaper => _wet || _dirty || _dry,
         EntryType.routine || EntryType.other => _title.isNotEmpty ||
@@ -552,8 +581,10 @@ class _EntrySheetState extends State<EntrySheet> {
       case EntryType.breast:
         if (_breastTotal == Duration.zero) return 'Start a timer or enter the time for a side.';
         if (_endSide == null) return 'Choose the side you ended on.';
-      case EntryType.bottle || EntryType.breastMilk:
+      case EntryType.bottle || EntryType.breastMilk || EntryType.drink:
         if (_amountMl <= 0) return 'Add the amount.';
+      case EntryType.meal:
+        if (_allFoods.isEmpty) return 'Choose or type what they ate.';
       case EntryType.pump:
         if (_pumpTotalMl <= 0 && _timerElapsed == Duration.zero) {
           return 'Add the amount pumped or start the timer.';
@@ -574,6 +605,15 @@ class _EntrySheetState extends State<EntrySheet> {
   }
 
   String get _finalTitle => _customTitle ? _titleText.text.trim() : _title;
+
+  /// The foods chosen, then any typed ("mango, rice" adds two).
+  List<String> get _allFoods => [
+        ..._foods,
+        for (final f in _foodText.text.split(','))
+          if (f.trim().isNotEmpty && !_foods.contains(_capitalise(f.trim()))) _capitalise(f.trim()),
+      ];
+
+  static String _capitalise(String s) => s[0].toUpperCase() + s.substring(1);
 
   Future<void> _save() async {
     // One save at a time: a second tap while saving must not close the page
@@ -612,7 +652,7 @@ class _EntrySheetState extends State<EntrySheet> {
       rightDuration: _isBreast ? _right : Duration.zero,
       endSide: _isBreast ? _endSide : null,
       amountMl: switch (_type) {
-        EntryType.bottle || EntryType.breastMilk => _amountMl,
+        EntryType.bottle || EntryType.breastMilk || EntryType.drink => _amountMl,
         EntryType.pump => _pumpTotalMl,
         _ => 0,
       },
@@ -628,10 +668,20 @@ class _EntrySheetState extends State<EntrySheet> {
                       : DiaperKind.dirty)
           : null,
       rash: _type == EntryType.diaper && _rash,
-      title: _type == EntryType.routine || _type == EntryType.other ? _finalTitle : '',
+      title: switch (_type) {
+        EntryType.routine || EntryType.other => _finalTitle,
+        EntryType.drink => _title,
+        _ => '',
+      },
       value: _type == EntryType.other ? _valueText.text.trim().replaceAll(',', '.') : '',
       unit: _type == EntryType.other ? (preset?.unit ?? _unitText.text.trim()) : '',
       notes: _notes.text.trim(),
+      foods: _type == EntryType.meal ? _allFoods : const [],
+      portion: _type == EntryType.meal ? _portion : null,
+      mood: _type == EntryType.meal ? _mood : null,
+      reaction: _type == EntryType.meal && _hadReaction
+          ? (_reactions.isEmpty ? 'Yes' : reactionPresets.where(_reactions.contains).join(', '))
+          : '',
     );
     setState(() => _saving = true);
     try {
@@ -659,7 +709,11 @@ class _EntrySheetState extends State<EntrySheet> {
 
   String get _sheetTitle => switch (_type) {
         EntryType.breast => 'Breastfeeding',
-        EntryType.bottle || EntryType.breastMilk => 'Bottle feeding',
+        EntryType.bottle ||
+        EntryType.breastMilk ||
+        EntryType.drink =>
+          widget.store.eatsSolids ? 'Bottle or cup' : 'Bottle feeding',
+        EntryType.meal => 'Meal',
         EntryType.pump => 'Pumping',
         EntryType.diaper => 'Diaper',
         EntryType.routine => 'Routine',
@@ -669,7 +723,7 @@ class _EntrySheetState extends State<EntrySheet> {
   @override
   Widget build(BuildContext context) {
     // Bottle drawers keep the sand header whichever contents are chosen.
-    final headerType = _type.isBottle ? EntryType.bottle : _type;
+    final headerType = _type.isBottle || _type == EntryType.drink ? EntryType.bottle : _type;
     final headerColor = AppColors.headerForType(headerType);
     final onHeader = AppColors.onHeaderForType(headerType);
 
@@ -732,7 +786,11 @@ class _EntrySheetState extends State<EntrySheet> {
                     children: [
                       ...switch (_type) {
                         EntryType.breast => _breastFields(),
-                        EntryType.bottle || EntryType.breastMilk => _bottleFields(),
+                        EntryType.bottle ||
+                        EntryType.breastMilk ||
+                        EntryType.drink =>
+                          _bottleFields(),
+                        EntryType.meal => _mealFields(),
                         EntryType.pump => _pumpFields(),
                         EntryType.diaper => _diaperFields(),
                         EntryType.routine => _routineFields(),
@@ -857,6 +915,22 @@ class _EntrySheetState extends State<EntrySheet> {
               selected: _type == content,
               color: AppColors.forType(content),
               onTap: () => setState(() => _type = content),
+            ),
+          // Drinks from a cup arrive with solids; cow's milk from a year.
+          for (final drink in [
+            if (widget.store.eatsSolids || _type == EntryType.drink) waterDrink,
+            if ((widget.store.ageMonths ?? 0) >= EntryStore.cowsMilkFromMonths ||
+                _title == cowsMilkDrink)
+              cowsMilkDrink,
+          ])
+            _ChoiceCircle(
+              label: drink == cowsMilkDrink ? "Cow's\nmilk" : drink,
+              selected: _type == EntryType.drink && _title == drink,
+              color: AppColors.forType(EntryType.drink),
+              onTap: () => setState(() {
+                _type = EntryType.drink;
+                _title = drink;
+              }),
             ),
         ],
       ),
@@ -1066,6 +1140,81 @@ class _EntrySheetState extends State<EntrySheet> {
           onChanged: () => setState(() => _error = null),
         ),
       ..._durationFields(),
+    ];
+  }
+
+  List<Widget> _mealFields() {
+    // Foods logged before come first, then the usual first foods.
+    final eaten = <String>[];
+    for (final e in widget.store.entries.where((e) => e.type == EntryType.meal).toList()
+      ..sort((a, b) => b.start.compareTo(a.start))) {
+      for (final f in e.foods) {
+        if (!eaten.contains(f)) eaten.add(f);
+      }
+    }
+    final foods = [
+      ...eaten.take(12),
+      ...foodPresets.where((f) => !eaten.contains(f)),
+      ..._foods.where((f) => !eaten.contains(f) && !foodPresets.contains(f)),
+    ];
+    Widget choice<T>(String label, List<T> values, T? value, String Function(T) name,
+            ValueChanged<T?> set) =>
+        _ChoiceGrid(
+          label: label,
+          children: [
+            for (final v in values)
+              _Pill(
+                label: name(v),
+                selected: v == value,
+                onTap: () => setState(() => set(v == value ? null : v)),
+              ),
+          ],
+        );
+    return [
+      _timeRow(),
+      _ChoiceGrid(
+        label: 'What did they eat?',
+        children: [
+          for (final f in foods)
+            _Pill(
+              label: f,
+              selected: _foods.contains(f),
+              onTap: () => setState(() {
+                _error = null;
+                if (!_foods.remove(f)) _foods.add(f);
+              }),
+            ),
+        ],
+      ),
+      _TextRow(
+        label: 'Something else',
+        controller: _foodText,
+        hint: 'e.g. Mango, rice',
+        onChanged: () => setState(() => _error = null),
+      ),
+      choice('How much', MealPortion.values, _portion, (p) => p.label, (p) => _portion = p),
+      choice('How it went', MealMood.values, _mood, (m) => m.label, (m) => _mood = m),
+      _FormRow(
+        label: 'Any reaction?',
+        trailing: Switch(
+          value: _hadReaction,
+          onChanged: (v) => setState(() => _hadReaction = v),
+        ),
+      ),
+      if (_hadReaction)
+        _ChoiceGrid(
+          label: 'What did you notice?',
+          children: [
+            for (final r in reactionPresets)
+              _Pill(
+                label: r,
+                selected: _reactions.contains(r),
+                onTap: () => setState(() {
+                  if (!_reactions.remove(r)) _reactions.add(r);
+                }),
+              ),
+          ],
+        ),
     ];
   }
 

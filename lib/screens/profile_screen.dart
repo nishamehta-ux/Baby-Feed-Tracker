@@ -37,6 +37,10 @@ class ProfileScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 _PassportLink(store: store),
                 const SizedBox(height: 28),
+                const SectionLabel('Eating'),
+                const SizedBox(height: 10),
+                _EatingCard(store: store),
+                const SizedBox(height: 28),
                 const SectionLabel('Family'),
                 const SizedBox(height: 10),
                 FamilyCard(store: store),
@@ -479,6 +483,70 @@ class _PassportLink extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Milk only, or milk and solids: whether meals and drinks appear in the app.
+/// It follows the baby's age until changed here, for babies who start earlier
+/// or later.
+class _EatingCard extends StatelessWidget {
+  const _EatingCard({required this.store});
+
+  final EntryStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final on = store.eatsSolids;
+    final auto = store.solidsChoice == null;
+    final name = store.babyName;
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: double.infinity,
+            child: SegmentedButton<bool>(
+              showSelectedIcon: false,
+              segments: const [
+                ButtonSegment(value: false, label: Text('Milk only')),
+                ButtonSegment(value: true, label: Text('Milk and solids')),
+              ],
+              selected: {on},
+              onSelectionChanged: (v) => store.setSolids(v.first),
+            ),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            on
+                ? 'Meals, water and new foods are in Add an entry, Today and Trends.'
+                : 'Meals and water stay hidden. Switch to Milk and solids when $name starts '
+                    'eating, whatever their age.',
+            style: TextStyle(color: AppColors.ink, height: 1.35),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            auto
+                ? store.birthDate == null
+                    ? 'Add the date of birth and this switches on its own at '
+                        '${EntryStore.solidsFromMonths} months.'
+                    : 'Set by age: it switches on its own at ${EntryStore.solidsFromMonths} '
+                        'months, when most babies start.'
+                : 'You chose this. Most babies start solids around '
+                    '${EntryStore.solidsFromMonths} months.',
+            style: TextStyle(fontSize: AppText.label, color: AppColors.muted),
+          ),
+          if (!auto)
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                onPressed: () => store.setSolids(null),
+                child: const Text('Set by age instead'),
+              ),
+            ),
+        ],
       ),
     );
   }

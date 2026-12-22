@@ -84,3 +84,33 @@ IconData iconForEntry(Entry e) => switch (e.type) {
       EntryType.other => otherPresetFor(e.title)?.icon ?? iconForType(e.type),
       _ => iconForType(e.type),
     };
+
+/// First foods offered when logging a meal; foods logged before come first.
+const foodPresets = [
+  'Banana',
+  'Avocado',
+  'Apple',
+  'Pear',
+  'Sweet potato',
+  'Carrot',
+  'Broccoli',
+  'Peas',
+  'Oats',
+  'Rice',
+  'Pasta',
+  'Bread',
+  'Egg',
+  'Yogurt',
+  'Cheese',
+  'Chicken',
+  'Fish',
+  'Lentils',
+  'Peanut',
+];
+
+/// Reactions worth noting after a meal, for the doctor.
+const reactionPresets = ['Rash', 'Hives', 'Swelling', 'Vomiting', 'Tummy upset', 'Coughing'];
+
+/// Drinks other than milk feeds; cow's milk only from a year.
+const waterDrink = 'Water';
+const cowsMilkDrink = "Cow's milk";

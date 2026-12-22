@@ -7,6 +7,7 @@ import '../models/appointment.dart';
 import '../models/entry.dart';
 import '../models/family.dart';
 import '../models/live_timer.dart';
+import '../models/summary.dart';
 
 /// Light or dark colours: following the phone's setting, or fixed.
 enum Appearance {
@@ -25,6 +26,8 @@ class EntryStore extends ChangeNotifier {
   static const _feedingsKey = 'feedings_v1';
   static const _babyNameKey = 'baby_name';
   static const _onboardedKey = 'onboarded';
+  static const _solidsKey = 'solids';
+  static const _solidsNewsKey = 'solids_news_seen';
   static const _liveKey = 'live_timer';
   static const _appearanceKey = 'appearance';
   static const _birthDateKey = 'baby_birth_date';
@@ -39,6 +42,8 @@ class EntryStore extends ChangeNotifier {
   final List<Entry> _entries = [];
   String _babyName = 'My baby';
   bool _onboarded = false;
+  bool? _solidsChoice;
+  bool _solidsNewsSeen = false;
   LiveTimer? _live;
   Appearance _appearance = Appearance.system;
   DateTime? _birthDate;
@@ -54,6 +59,29 @@ class EntryStore extends ChangeNotifier {
 
   /// Whether the first-time welcome has been seen (or skipped).
   bool get onboarded => _onboarded;
+
+  /// The age most babies start solid food at, when meals join the app.
+  static const solidsFromMonths = 6;
+
+  /// Cow's milk as a drink, from a year.
+  static const cowsMilkFromMonths = 12;
+
+  /// Whole months old today, or null without a date of birth.
+  int? get ageMonths => _birthDate == null ? null : ageInMonths(_birthDate!, DateTime.now());
+
+  /// Whether the app shows meals and drinks: what was chosen in Profile, or
+  /// else from [solidsFromMonths] (or once a meal has been logged).
+  bool get eatsSolids => _solidsChoice ?? autoSolids;
+
+  /// What [eatsSolids] would be without a choice in Profile.
+  bool get autoSolids =>
+      (ageMonths ?? 0) >= solidsFromMonths || _entries.any((e) => e.type == EntryType.meal);
+
+  /// Whether Profile's choice is set (rather than following the age).
+  bool? get solidsChoice => _solidsChoice;
+
+  /// The one-time note on Today when meals arrive on their own at 6 months.
+  bool get showSolidsNews => _solidsChoice == null && autoSolids && !_solidsNewsSeen;
   Appearance get appearance => _appearance;
 
   /// The baby's date of birth, if set.
@@ -124,6 +152,8 @@ class EntryStore extends ChangeNotifier {
     _onboarded =
         _prefs!.getBool(_onboardedKey) ?? (raw != null || _prefs!.containsKey(_babyNameKey));
     _babyName = _prefs!.getString(_babyNameKey) ?? _babyName;
+    _solidsChoice = _prefs!.getBool(_solidsKey);
+    _solidsNewsSeen = _prefs!.getBool(_solidsNewsKey) ?? false;
     _appearance =
         Appearance.values.asNameMap()[_prefs!.getString(_appearanceKey)] ?? Appearance.system;
     final birth = _prefs!.getString(_birthDateKey);
@@ -202,6 +232,24 @@ class EntryStore extends ChangeNotifier {
     _onboarded = true;
     notifyListeners();
     await _prefs?.setBool(_onboardedKey, true);
+  }
+
+  /// Shows or hides meals and drinks; null follows the baby's age again.
+  Future<void> setSolids(bool? on) async {
+    _solidsChoice = on;
+    notifyListeners();
+    if (on == null) {
+      await _prefs?.remove(_solidsKey);
+    } else {
+      await _prefs?.setBool(_solidsKey, on);
+    }
+  }
+
+  /// The note about meals arriving has been read.
+  Future<void> dismissSolidsNews() async {
+    _solidsNewsSeen = true;
+    notifyListeners();
+    await _prefs?.setBool(_solidsNewsKey, true);
   }
 
   Future<void> setAppearance(Appearance appearance) async {

@@ -86,6 +86,10 @@ class _TodayScreenState extends State<TodayScreen> {
                   const SizedBox(height: 16),
                   _buildHeader(context),
                   ..._buildNextAppointment(context),
+                  if (store.showSolidsNews) ...[
+                    const SizedBox(height: 16),
+                    _SolidsNews(store: store),
+                  ],
                   const SizedBox(height: 24),
                   if (store.live != null) ...[
                     LiveTimerCard(store: store, onFinish: _finishLive),
@@ -362,6 +366,20 @@ class _TodayScreenState extends State<TodayScreen> {
                         value: '${totals.diaperCount}',
                         label: totals.diaperCount == 1 ? 'diaper' : 'diapers',
                       ),
+                    if (totals.mealCount > 0)
+                      _SummaryChip(
+                        width: half,
+                        type: EntryType.meal,
+                        value: '${totals.mealCount}',
+                        label: totals.mealCount == 1 ? 'meal' : 'meals',
+                      ),
+                    if (totals.drinkCount > 0)
+                      _SummaryChip(
+                        width: half,
+                        type: EntryType.drink,
+                        value: '${totals.drinkMl} ml',
+                        label: 'water',
+                      ),
                   ],
                 );
               },
@@ -464,6 +482,80 @@ class _SummaryChip extends StatelessWidget {
                 style: TextStyle(fontSize: AppText.body, color: AppColors.ink),
               ),
             ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Shown once when the baby reaches the age for solids: meals have joined
+/// the app, with a way to hide them until the baby has started.
+class _SolidsNews extends StatelessWidget {
+  const _SolidsNews({required this.store});
+
+  final EntryStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = store.babyName;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 4, 12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.tile),
+        boxShadow: cardShadow,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const EntryIcon(type: EntryType.meal),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$name is ${store.ageMonths} months: time for first foods',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Meals and water are now in Add an entry, with a new foods list and a place to '
+                  'note any reaction.',
+                  style: TextStyle(color: AppColors.muted, height: 1.35),
+                ),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  children: [
+                    FilledButton.tonal(
+                      onPressed: () async {
+                        await store.dismissSolidsNews();
+                        if (context.mounted) {
+                          await showEntrySheet(context, store, type: EntryType.meal);
+                        }
+                      },
+                      child: const Text('Log a meal'),
+                    ),
+                    TextButton(
+                      // Hidden until switched on in Profile.
+                      onPressed: () async {
+                        await store.setSolids(false);
+                        await store.dismissSolidsNews();
+                      },
+                      child: const Text('Not started yet'),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Dismiss',
+            visualDensity: VisualDensity.compact,
+            onPressed: store.dismissSolidsNews,
+            icon: Icon(Icons.close_rounded, color: AppColors.muted, size: 20),
           ),
         ],
       ),
