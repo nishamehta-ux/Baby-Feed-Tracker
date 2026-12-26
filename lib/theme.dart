@@ -8,8 +8,8 @@ export 'style.dart';
 /// Colour roles for the app. The values live in style.dart; this class
 /// only picks the light or dark one and gives each a job:
 /// - a calm neutral base: [background] with [surface] cards and [ink] text;
-/// - one accent, [primary] (also [selected]), for the main action and for
-///   anything chosen or running, always with [onPrimary] on it;
+/// - [primary] purple for the main action, with [onPrimary] on it;
+/// - [selected], the lighter secondary purple, for anything chosen or running;
 /// - one soft pastel per kind of entry, only ever behind icons.
 ///
 /// [dark] picks between the light and dark values. The app sets it before
@@ -29,11 +29,11 @@ class AppColors {
   static const taupe = Color(0xFFEDDCD2);
   static const slate = Color(0xFF263241);
 
-  static Color get primary => Style.accent;
-  static Color get onPrimary => Style.onAccent;
+  static Color get primary => Style.primary;
+  static Color get onPrimary => Style.onPrimary;
 
-  /// The accent as text, thin lines and small icons on the page or a card.
-  static Color get accentText => _pick(Style.accentTextLight, Style.accent);
+  /// Purple as text, thin lines and small icons on the page or a card.
+  static Color get accentText => _pick(Style.textLight, Style.textDark);
 
   static Color get ink => _pick(Style.lightInk, Style.darkInk);
   static Color get muted => _pick(Style.lightMuted, Style.darkMuted);
@@ -53,10 +53,10 @@ class AppColors {
   static Color get divider => _pick(Style.lightLine, Style.darkLine);
   static Color get danger => _pick(Style.danger, Style.dangerDark);
 
-  /// Selected and running states (segments, pills, a timed side): the same
-  /// accent, so there is only one colour that means "this one".
-  static Color get selected => Style.accent;
-  static Color get onSelected => Style.onAccent;
+  /// Selected and running states (segments, pills, a timed side): the
+  /// secondary purple, so one colour means "this one".
+  static Color get selected => Style.secondary;
+  static Color get onSelected => Style.onSecondary;
 
   /// The circle behind the mark on the welcome screen.
   static Color get hero => _soft(Style.pastelWelcome);
@@ -161,17 +161,17 @@ ThemeData buildTheme() {
   final brightness = AppColors.dark ? Brightness.dark : Brightness.light;
   // Every role the Material widgets read is set from the palette, so no
   // generated colour (such as the default lilac) shows anywhere.
-  final scheme = ColorScheme.fromSeed(seedColor: Style.accent, brightness: brightness).copyWith(
-    // Material's own text, lines and pickers read the readable accent shade;
-    // the app's filled buttons use the bright accent itself.
+  final scheme = ColorScheme.fromSeed(seedColor: Style.primary, brightness: brightness).copyWith(
+    // Material's own text, lines and pickers use the purple that reads on
+    // this background; the app's filled buttons use the primary itself.
     primary: AppColors.accentText,
-    onPrimary: AppColors.dark ? Style.onAccent : Colors.white,
+    onPrimary: AppColors.dark ? const Color(0xFF111111) : Colors.white,
     primaryContainer: AppColors.selected,
-    onPrimaryContainer: Style.onAccent,
+    onPrimaryContainer: Style.onSecondary,
     secondary: AppColors.selected,
-    onSecondary: Style.onAccent,
+    onSecondary: Style.onSecondary,
     secondaryContainer: AppColors.selected,
-    onSecondaryContainer: Style.onAccent,
+    onSecondaryContainer: Style.onSecondary,
     tertiary: AppColors.field,
     onTertiary: AppColors.ink,
     tertiaryContainer: AppColors.field,
@@ -237,7 +237,7 @@ ThemeData buildTheme() {
     progressIndicatorTheme: ProgressIndicatorThemeData(color: AppColors.accentText),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: AppColors.ink,
-      selectionColor: Style.accent.withValues(alpha: 0.5),
+      selectionColor: Style.secondary.withValues(alpha: 0.4),
       selectionHandleColor: AppColors.accentText,
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
@@ -259,7 +259,7 @@ ThemeData buildTheme() {
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: AppColors.ink,
-      actionTextColor: Style.accent,
+      actionTextColor: AppColors.dark ? Style.primary : Style.secondary,
     ),
     dialogTheme: DialogThemeData(backgroundColor: AppColors.surface),
     bottomSheetTheme: BottomSheetThemeData(backgroundColor: AppColors.surface),

@@ -17,20 +17,23 @@ class Style {
   /// The one font family, bundled in assets/fonts (Regular, Medium, Bold).
   static const font = 'Google Sans';
 
-  // -------------------------------------------- The one accent colour --
-  //
-  // The only colour that asks for a tap: the main button, the selected tab,
-  // a chosen chip, a running timer. Always a fill with [onAccent] on it.
+  // ---------------------------------------------- Primary and secondary --
 
-  static const accent = Color(0xFFFFEA4B);
+  /// The main action on a screen: the main button, "Add an entry". Always a
+  /// fill with [onPrimary] on it.
+  static const primary = Color(0xFF4735D1);
+  static const onPrimary = Color(0xFFFFFFFF);
 
-  /// Text and icons on an [accent] fill.
-  static const onAccent = Color(0xFF111111);
+  /// What is chosen or running: the selected tab, a chosen chip or segment,
+  /// today in the calendar, a running timer. A fill with [onSecondary] on it.
+  static const secondary = Color(0xFF9284EF);
+  static const onSecondary = Color(0xFFFFFFFF);
 
-  /// The accent as thin text or lines on light screens ("Skip", +12 m, the
-  /// weight line), where pale yellow is too faint to read. Dark screens use
-  /// [accent] itself.
-  static const accentTextLight = Color(0xFF7A6400);
+  /// Purple as thin text, lines and small icons ("Skip", "Log in", calendar
+  /// dots): [textLight] on light screens, [textDark] on dark ones, so it stays
+  /// readable on either.
+  static const textLight = primary;
+  static const textDark = secondary;
 
   // --------------------------------------------------------------- Light --
 
@@ -56,7 +59,7 @@ class Style {
   // -------------------------------------------------------- Icon pastels --
   //
   // Soft fills behind entry icons, one per kind of entry. They only ever sit
-  // behind icons, so the accent stays the one colour that asks for a tap.
+  // behind icons, so the purples stay the colours that ask for a tap.
   // Dark mode blends each into [darkSurface] by [pastelInDark], so they stay
   // soft at night.
 
