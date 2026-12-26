@@ -7,6 +7,7 @@ enum EntryType {
   diaper('Diaper', 'Diaper'),
   routine('Routine', 'Routine'),
   medicine('Medicine and vaccines', 'Medicine'),
+  measurement('Measurement', 'Measurement'),
   other('Other', 'Other');
 
   const EntryType(this.label, this.shortLabel);
@@ -24,6 +25,11 @@ EntryType _typeFrom(Map<String, dynamic> json) {
   final type = EntryType.values.byName(json['type'] as String);
   if (type == EntryType.other && const {'Medicine', 'Vaccine'}.contains(json['title'])) {
     return EntryType.medicine;
+  }
+  // Measurements also had their own kind added later.
+  if (type == EntryType.other &&
+      const {'Weight', 'Height', 'Head size', 'Temperature'}.contains(json['title'])) {
+    return EntryType.measurement;
   }
   return type;
 }

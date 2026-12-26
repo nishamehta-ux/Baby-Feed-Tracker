@@ -31,7 +31,7 @@ void main() {
         Entry(id: 'r', type: EntryType.routine, start: at(5), end: at(5), title: 'Tummy time'),
     'Weight': Entry(
         id: 'o',
-        type: EntryType.other,
+        type: EntryType.measurement,
         start: at(6),
         end: at(6),
         title: 'Weight',

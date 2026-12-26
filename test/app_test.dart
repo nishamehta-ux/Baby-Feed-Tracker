@@ -172,8 +172,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.entries.where((e) => e.type == EntryType.routine).single.title, 'Tummy time');
 
-    // Other: a weight needs a number.
-    await _openAdd(tester, 'Other');
+    // Measurement: a weight needs a number, in the unit chosen.
+    await _openAdd(tester, 'Measurement');
     await tester.tap(find.text('Weight'));
     await tester.pump();
     await tester.enterText(find.byType(TextField).first, 'heavy');
@@ -183,9 +183,37 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '3,9');
     await tester.tap(find.text('Save'));
     await tester.pumpAndSettle();
-    final weight = store.entries.firstWhere((e) => e.type == EntryType.other);
+    final weight = store.entries.firstWhere((e) => e.type == EntryType.measurement);
     expect((weight.title, weight.value, weight.unit), ('Weight', '3.9', 'kg'));
+    expect(weight.duration, Duration.zero);
     expect(find.text('3.9 kg'), findsOneWidget);
+
+    await _openAdd(tester, 'Measurement');
+    await tester.tap(find.text('Temperature'));
+    await tester.pump();
+    await tester.tap(find.text('°F'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField).first, '99.5');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final temp = store.entries.firstWhere((e) => e.title == 'Temperature');
+    expect((temp.type, temp.value, temp.unit), (EntryType.measurement, '99.5', '°F'));
+  });
+
+  testWidgets('medicine: search a name and add the dose', (tester) async {
+    final store = await _startApp(tester);
+    await _openAdd(tester, 'Medicine and vaccines');
+    await tester.tap(find.text('Medicine').last);
+    await tester.pump();
+    await tester.enterText(find.byType(TextField).first, 'para');
+    await tester.pump();
+    await tester.tap(find.text('Paracetamol'));
+    await tester.pump();
+    await tester.enterText(find.byType(TextField).at(1), '2.5');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final e = store.entries.single;
+    expect((e.type, e.title, e.value), (EntryType.medicine, 'Medicine', 'Paracetamol 2.5 ml'));
   });
 
   testWidgets('Other can log something without a preset', (tester) async {
@@ -207,7 +235,7 @@ void main() {
     final now = DateTime.now();
     Entry weight(int daysAgo, String kg) => Entry(
           id: 'w$daysAgo',
-          type: EntryType.other,
+          type: EntryType.measurement,
           start: DateTime(now.year, now.month, now.day - daysAgo, 9),
           end: DateTime(now.year, now.month, now.day - daysAgo, 9),
           title: 'Weight',
@@ -224,10 +252,12 @@ void main() {
 
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Health passport'));
+    await tester.pumpAndSettle();
     final row = find.text('4.1 kg');
     await tester.ensureVisible(row);
     await tester.pumpAndSettle();
-    expect(find.text('Measurements'), findsOneWidget);
+    expect(find.text('Latest measurements'), findsOneWidget);
     expect(find.textContaining('+0.2 kg since'), findsOneWidget);
 
     await tester.tap(row);
@@ -431,7 +461,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Enter the time'));
+    await tester.tap(find.text('Total time'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('45 min'));
     await tester.pump();
@@ -483,7 +513,7 @@ void main() {
         Entry(id: 'v', type: EntryType.medicine, start: t, end: t, title: 'Vaccine', value: 'BCG'));
     await store.upsert(Entry(
         id: 'w',
-        type: EntryType.other,
+        type: EntryType.measurement,
         start: t,
         end: t,
         title: 'Weight',

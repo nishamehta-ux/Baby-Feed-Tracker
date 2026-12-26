@@ -56,6 +56,7 @@ class Style {
   static const entryDiaper = Color(0xFFCBDFD8);
   static const entryRoutine = Color(0xFFDDD5EA); // sleep and routines
   static const entryMedicine = Color(0xFFEBD3D6); // medicine and vaccines
+  static const entryMeasurement = Color(0xFFE4E0CC); // weight, height…
 
   /// Deeper steps of the entry colours for thin lines and small icons, such
   /// as chart lines (each at least 4.5:1 on white).
@@ -64,6 +65,7 @@ class Style {
   static const lineDiaper = Color(0xFF4F7A6C);
   static const lineRoutine = Color(0xFF6E6290);
   static const lineMedicine = Color(0xFF8E5A63);
+  static const lineMeasurement = Color(0xFF6F6640);
 
   // ------------------------------------------------------------- Corners --
 

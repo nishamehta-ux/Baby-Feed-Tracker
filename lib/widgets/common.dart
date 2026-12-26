@@ -85,6 +85,7 @@ IconData iconForType(EntryType type) => switch (type) {
       EntryType.diaper => Icons.baby_changing_station_rounded,
       EntryType.routine => Icons.wb_sunny_rounded,
       EntryType.medicine => Icons.vaccines_rounded,
+      EntryType.measurement => Icons.straighten_rounded,
       EntryType.other => Icons.edit_note_rounded,
     };
 

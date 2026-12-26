@@ -143,6 +143,6 @@ void main() {
       title: 'Weight',
       value: '4',
     );
-    expect(Entry.fromJson(weight.toJson()).type, EntryType.other);
+    expect(Entry.fromJson(weight.toJson()).type, EntryType.measurement);
   });
 }

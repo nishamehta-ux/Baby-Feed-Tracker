@@ -152,6 +152,16 @@ class QuickActions extends StatelessWidget {
               ),
       ),
       (
+        used((e) => e.type == EntryType.measurement),
+        _Tile(
+          id: 'measurement',
+          type: EntryType.measurement,
+          title: 'Measurement',
+          subtitle: 'Weight, height…',
+          onTap: () => showEntrySheet(context, store, type: EntryType.measurement),
+        )
+      ),
+      (
         used((e) => e.type == EntryType.medicine),
         _Tile(
           id: 'medicine',

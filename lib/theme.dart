@@ -63,6 +63,7 @@ class AppColors {
         EntryType.diaper => Style.entryDiaper,
         EntryType.routine => Style.entryRoutine,
         EntryType.medicine => Style.entryMedicine,
+        EntryType.measurement => Style.entryMeasurement,
         EntryType.other => surface,
       };
 
@@ -86,6 +87,7 @@ class AppColors {
         EntryType.diaper => Style.lineDiaper,
         EntryType.routine => Style.lineRoutine,
         EntryType.medicine => Style.lineMedicine,
+        EntryType.measurement => Style.lineMeasurement,
         EntryType.other => muted,
       };
 }

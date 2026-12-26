@@ -241,7 +241,7 @@ class _WelcomePage extends StatelessWidget {
                 (EntryType.pump, 'Pumping'),
                 (EntryType.diaper, 'Diapers'),
                 (EntryType.routine, 'Sleep'),
-                (EntryType.other, 'Growth'),
+                (EntryType.measurement, 'Growth'),
               ])
                 Container(
                   padding: const EdgeInsets.fromLTRB(6, 6, 14, 6),

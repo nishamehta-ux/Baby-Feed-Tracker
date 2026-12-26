@@ -51,9 +51,14 @@ Future<void> showAddMenu(BuildContext context, EntryStore store) async {
               subtitle: 'Doses given and vaccines',
             ),
             _MenuOption(
+              type: EntryType.measurement,
+              title: 'Measurement',
+              subtitle: 'Weight, height, head size, temperature',
+            ),
+            _MenuOption(
               type: EntryType.other,
               title: 'Other',
-              subtitle: 'Weight, height, temperature, firsts…',
+              subtitle: 'Baby firsts or anything else',
             ),
           ],
         ),
@@ -161,6 +166,11 @@ class _EntrySheetState extends State<EntrySheet> {
   late final TextEditingController _valueText;
   late final TextEditingController _unitText;
 
+  // Measurement: the unit chosen. Medicine: the dose and its unit.
+  String _unit = '';
+  late final TextEditingController _doseText;
+  String _doseUnit = doseUnits.first;
+
   bool get _isEditing => widget.existing != null;
   bool get _isBreast => _type == EntryType.breast;
   OtherPreset? get _preset => otherPresetFor(_title);
@@ -177,6 +187,9 @@ class _EntrySheetState extends State<EntrySheet> {
     _titleText = TextEditingController();
     _valueText = TextEditingController(text: e?.value ?? '');
     _unitText = TextEditingController(text: e?.unit ?? '');
+    _doseText = TextEditingController();
+    _unit = e?.unit ?? '';
+    if (e?.type == EntryType.medicine && e?.title == 'Medicine') _splitDose(e!.value);
     if (e == null) return;
     switch (e.type) {
       case EntryType.breast:
@@ -209,10 +222,10 @@ class _EntrySheetState extends State<EntrySheet> {
         _title = e.title;
         _customTitle = !routinePresets.any((p) => p.$1 == e.title);
         _titleText.text = _customTitle ? e.title : '';
-      case EntryType.other || EntryType.medicine:
+      case EntryType.other || EntryType.medicine || EntryType.measurement:
         _timerTime = e.duration;
         _title = e.title;
-        _customTitle = otherPresetFor(e.title) == null;
+        _customTitle = e.type == EntryType.other && otherPresetFor(e.title) == null;
         _titleText.text = _customTitle ? e.title : '';
     }
   }
@@ -224,6 +237,7 @@ class _EntrySheetState extends State<EntrySheet> {
     _titleText.dispose();
     _valueText.dispose();
     _unitText.dispose();
+    _doseText.dispose();
     super.dispose();
   }
 
@@ -524,10 +538,14 @@ class _EntrySheetState extends State<EntrySheet> {
         EntryType.bottle || EntryType.breastMilk => _amountMl > 0,
         EntryType.pump => _timerElapsed > Duration.zero || _pumpTotalMl > 0,
         EntryType.diaper => _wet || _dirty || _dry,
-        EntryType.routine || EntryType.other || EntryType.medicine => _title.isNotEmpty ||
-            _titleText.text.isNotEmpty ||
-            _valueText.text.isNotEmpty ||
-            _timerElapsed > Duration.zero,
+        EntryType.routine ||
+        EntryType.other ||
+        EntryType.medicine ||
+        EntryType.measurement =>
+          _title.isNotEmpty ||
+              _titleText.text.isNotEmpty ||
+              _valueText.text.isNotEmpty ||
+              _timerElapsed > Duration.zero,
       };
 
   Future<void> _close() async {
@@ -567,8 +585,17 @@ class _EntrySheetState extends State<EntrySheet> {
         if (!_wet && !_dirty && !_dry) return 'Choose wet, dirty or dry.';
       case EntryType.routine:
         if (_finalTitle.isEmpty) return 'Choose a routine or type one.';
-      case EntryType.other || EntryType.medicine:
-        if (_finalTitle.isEmpty) return 'Choose what you are logging or type it.';
+      case EntryType.other || EntryType.medicine || EntryType.measurement:
+        if (_finalTitle.isEmpty) {
+          return _type == EntryType.measurement
+              ? 'Choose what you are measuring.'
+              : _type == EntryType.medicine
+                  ? 'Choose medicine or vaccine.'
+                  : 'Choose what you are logging or type it.';
+        }
+        if (_type == EntryType.medicine && _valueText.text.trim().isEmpty) {
+          return _title == 'Vaccine' ? 'Add which vaccine.' : 'Add the medicine.';
+        }
         final preset = _preset;
         if (preset != null && preset.numeric) {
           final v = double.tryParse(_valueText.text.trim().replaceAll(',', '.'));
@@ -610,11 +637,7 @@ class _EntrySheetState extends State<EntrySheet> {
       start: _start,
       end: switch (_type) {
         EntryType.breast => _start.add(_breastTotal),
-        EntryType.pump ||
-        EntryType.routine ||
-        EntryType.other ||
-        EntryType.medicine =>
-          _start.add(_timerTime),
+        EntryType.pump || EntryType.routine => _start.add(_timerTime),
         _ => _start,
       },
       leftDuration: _isBreast ? _left : Duration.zero,
@@ -638,8 +661,16 @@ class _EntrySheetState extends State<EntrySheet> {
           : null,
       rash: _type == EntryType.diaper && _rash,
       title: _type == EntryType.routine || _hasValue ? _finalTitle : '',
-      value: _hasValue ? _valueText.text.trim().replaceAll(',', '.') : '',
-      unit: _hasValue ? (preset?.unit ?? _unitText.text.trim()) : '',
+      value: _type == EntryType.medicine && _title == 'Medicine'
+          ? _medicineValue
+          : _hasValue
+              ? _valueText.text.trim().replaceAll(',', '.')
+              : '',
+      unit: !_hasValue || _type == EntryType.medicine
+          ? ''
+          : preset == null
+              ? _unitText.text.trim()
+              : (preset.units.contains(_unit) ? _unit : preset.unit),
       notes: _notes.text.trim(),
     );
     setState(() => _saving = true);
@@ -673,11 +704,13 @@ class _EntrySheetState extends State<EntrySheet> {
         EntryType.diaper => 'Diaper',
         EntryType.routine => 'Routine',
         EntryType.medicine => 'Medicine and vaccines',
+        EntryType.measurement => 'Measurement',
         EntryType.other => 'Other',
       };
 
   /// Kinds logged as a name with a value ("Vaccine", "BCG").
-  bool get _hasValue => _type == EntryType.other || _type == EntryType.medicine;
+  bool get _hasValue =>
+      _type == EntryType.other || _type == EntryType.medicine || _type == EntryType.measurement;
 
   @override
   Widget build(BuildContext context) {
@@ -750,7 +783,8 @@ class _EntrySheetState extends State<EntrySheet> {
                         EntryType.diaper => _diaperFields(),
                         EntryType.routine => _routineFields(),
                         EntryType.other => _otherFields(otherPresets, 'e.g. Doctor visit'),
-                        EntryType.medicine => _otherFields(medicinePresets, 'e.g. Eye drops'),
+                        EntryType.medicine => _medicineFields(),
+                        EntryType.measurement => _measurementFields(),
                       },
                       _NotesRow(controller: _notes, onChanged: () => setState(() {})),
                       if (_isEditing)
@@ -1019,18 +1053,8 @@ class _EntrySheetState extends State<EntrySheet> {
   /// and the end time it implies.
   List<Widget> _durationFields() {
     final duration = _timerElapsed;
+    // No timer here: a routine's length is typed, or set by its end time.
     return [
-      Container(
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: AppColors.divider))),
-        padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
-        child: _TimerBlock(
-          name: 'timer',
-          elapsed: duration,
-          running: _timerSince != null,
-          onToggle: _toggleTimer,
-          onEdit: _editTimer,
-        ),
-      ),
       _totalRow(duration, _editTimer),
       _timeRow('Start time'),
       _FormRow(
@@ -1083,6 +1107,151 @@ class _EntrySheetState extends State<EntrySheet> {
     ];
   }
 
+  /// "Paracetamol 2.5 ml" back into its name, dose and unit.
+  void _splitDose(String value) {
+    final m = RegExp(r'^(.*?)\s+(\d+(?:[.,]\d+)?)\s*(' + doseUnits.join('|') + r')$')
+        .firstMatch(value.trim());
+    if (m == null) return;
+    _valueText.text = m.group(1)!;
+    _doseText.text = m.group(2)!;
+    _doseUnit = m.group(3)!;
+  }
+
+  String get _medicineValue {
+    final name = _valueText.text.trim();
+    final dose = _doseText.text.trim().replaceAll(',', '.');
+    return dose.isEmpty ? name : '$name $dose $_doseUnit';
+  }
+
+  /// Names to offer for what is typed: ones logged before first, then the
+  /// common list, matching anywhere in the name.
+  List<String> _suggestions(List<String> common) {
+    final typed = _valueText.text.trim().toLowerCase();
+    final used = <String>{
+      for (final e in widget.store.entries.reversed)
+        if (e.type == EntryType.medicine && e.title == _title && e.value.isNotEmpty)
+          _title == 'Medicine'
+              ? (RegExp(r'^(.*?)\s+\d').firstMatch(e.value)?.group(1) ?? e.value)
+              : e.value,
+    };
+    final all = {...used, ...common};
+    return [
+      for (final n in all)
+        if (n.toLowerCase().contains(typed) && n.toLowerCase() != typed) n,
+    ].take(8).toList();
+  }
+
+  List<Widget> _medicineFields() {
+    final isVaccine = _title == 'Vaccine';
+    final chosen = _title.isNotEmpty;
+    return [
+      _ChoiceGrid(
+        label: 'What are you logging?',
+        children: [
+          for (final p in medicinePresets)
+            _Pill(
+              label: p.name,
+              icon: p.icon,
+              selected: _title == p.name,
+              onTap: () => setState(() {
+                _error = null;
+                if (_title != p.name) {
+                  _valueText.clear();
+                  _doseText.clear();
+                }
+                _customTitle = false;
+                _title = p.name;
+              }),
+            ),
+        ],
+      ),
+      if (chosen) ...[
+        _TextRow(
+          label: isVaccine ? 'Vaccine' : 'Medicine',
+          controller: _valueText,
+          hint: 'Search or type',
+          onChanged: () => setState(() => _error = null),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+          child: Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final n in _suggestions(isVaccine ? commonVaccines : commonMedicines))
+                ActionChip(
+                  label: Text(n),
+                  onPressed: () => setState(() {
+                    _error = null;
+                    _valueText.text = n;
+                  }),
+                ),
+            ],
+          ),
+        ),
+        if (!isVaccine) ...[
+          _TextRow(
+            label: 'Dose',
+            controller: _doseText,
+            hint: 'Optional',
+            numeric: true,
+            suffix: _doseUnit,
+            onChanged: () => setState(() {}),
+          ),
+          _UnitChoice(
+            units: doseUnits,
+            selected: _doseUnit,
+            onSelected: (u) => setState(() => _doseUnit = u),
+          ),
+        ],
+      ],
+      _timeRow(),
+    ];
+  }
+
+  List<Widget> _measurementFields() {
+    final preset = _preset;
+    final unit = preset == null ? '' : (preset.units.contains(_unit) ? _unit : preset.unit);
+    return [
+      _ChoiceGrid(
+        label: 'What are you measuring?',
+        children: [
+          for (final p in measurementPresets)
+            _Pill(
+              label: p.name,
+              icon: p.icon,
+              selected: _title == p.name,
+              onTap: () => setState(() {
+                _error = null;
+                if (_title != p.name) {
+                  _valueText.clear();
+                  _unit = p.unit;
+                }
+                _customTitle = false;
+                _title = p.name;
+              }),
+            ),
+        ],
+      ),
+      if (preset != null) ...[
+        _TextRow(
+          label: preset.valueLabel,
+          controller: _valueText,
+          hint: '0',
+          suffix: unit,
+          numeric: true,
+          onChanged: () => setState(() => _error = null),
+        ),
+        _UnitChoice(
+          units: preset.units,
+          selected: unit,
+          onSelected: (u) => setState(() => _unit = u),
+        ),
+      ],
+      _timeRow(),
+    ];
+  }
+
   List<Widget> _otherFields(List<OtherPreset> presets, String hint) {
     final preset = _preset;
     final chosen = preset != null || _customTitle;
@@ -1132,7 +1301,7 @@ class _EntrySheetState extends State<EntrySheet> {
           onChanged: () => setState(() => _error = null),
         ),
       if (_customTitle) _TextRow(label: 'Unit', controller: _unitText, hint: 'Optional, e.g. ml'),
-      ..._durationFields(),
+      _timeRow(),
     ];
   }
 }
@@ -1499,6 +1668,38 @@ class _ChoiceCircle extends StatelessWidget {
 }
 
 /// A heading over a wrap of choice pills.
+/// A row of small unit choices ("kg  g  lb").
+class _UnitChoice extends StatelessWidget {
+  const _UnitChoice({required this.units, required this.selected, required this.onSelected});
+
+  final List<String> units;
+  final String selected;
+  final ValueChanged<String> onSelected;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+      child: Wrap(
+        alignment: WrapAlignment.end,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 6,
+        runSpacing: 6,
+        children: [
+          Text('Unit', style: TextStyle(color: AppColors.muted)),
+          for (final u in units)
+            ChoiceChip(
+              label: Text(u),
+              selected: u == selected,
+              showCheckmark: false,
+              onSelected: (_) => onSelected(u),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
 class _ChoiceGrid extends StatelessWidget {
   const _ChoiceGrid({required this.label, required this.children});
 

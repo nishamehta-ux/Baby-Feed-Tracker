@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+
+import 'trends_screen.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
@@ -7,10 +9,8 @@ import '../data/entry_store.dart';
 import '../models/entry.dart';
 import '../models/passport.dart';
 import '../models/summary.dart';
-import '../models/trends.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
-import '../widgets/presets.dart';
 
 /// Opens the health passport: the latest information to show or send to a
 /// doctor.
@@ -102,7 +102,7 @@ class _PassportScreenState extends State<PassportScreen> {
                         title: 'Latest measurements',
                         empty:
                             p.measurements.isEmpty ? 'No weight or temperature logged yet.' : null,
-                        children: [for (final m in p.measurements) _MeasurementLine(m)],
+                        children: [MeasurementList(store: widget.store)],
                       ),
                       _Section(
                         title: 'Vaccinations',
@@ -369,30 +369,6 @@ class _Line extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _MeasurementLine extends StatelessWidget {
-  const _MeasurementLine(this.m);
-
-  final Measurement m;
-
-  @override
-  Widget build(BuildContext context) {
-    final unit = m.unit.isEmpty ? '' : ' ${m.unit}';
-    final prev = m.previous;
-    final change = prev == null ? null : m.latest.value - prev.value;
-    return _Line(
-      icon: otherPresetFor(m.title)?.icon ?? Icons.straighten_rounded,
-      title: m.title,
-      detail: [
-        DateFormat('d MMM yyyy').format(m.latest.at),
-        if (change != null)
-          '${change >= 0 ? '+' : ''}${formatNumber(change)}$unit since '
-              '${DateFormat('d MMM').format(prev!.at)}',
-      ].join(' · '),
-      trailing: '${formatNumber(m.latest.value)}$unit',
     );
   }
 }

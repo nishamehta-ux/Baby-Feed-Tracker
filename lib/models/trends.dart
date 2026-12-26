@@ -31,7 +31,9 @@ double? numericValue(Entry e) => double.tryParse(e.value.trim().replaceAll(',', 
 List<Measurement> measurementsFrom(Iterable<Entry> entries, {DateTime? until}) {
   final groups = <(String, String), List<TrendPoint>>{};
   for (final e in entries) {
-    if (e.type != EntryType.other || e.title.isEmpty) continue;
+    if ((e.type != EntryType.measurement && e.type != EntryType.other) || e.title.isEmpty) {
+      continue;
+    }
     if (until != null && !e.start.isBefore(until)) continue;
     final v = numericValue(e);
     if (v == null) continue;

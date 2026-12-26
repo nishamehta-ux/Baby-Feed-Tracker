@@ -495,11 +495,11 @@ class _TrendsScreenState extends State<TrendsScreen> {
 }
 
 /// Totals for one week or month and the number of days they cover.
-/// Every number logged under Other (weight, temperature…) with its latest
-/// reading, the change since the one before and a small line of the latest
-/// readings. Shown on Profile, under the health passport.
-class MeasurementsCard extends StatelessWidget {
-  const MeasurementsCard({super.key, required this.store});
+/// Every measurement (weight, temperature…) with its latest reading, the
+/// change since the one before and a small line of the latest readings; tap
+/// one for its chart. Shown in the health passport, as rows only.
+class MeasurementList extends StatelessWidget {
+  const MeasurementList({super.key, required this.store});
 
   final EntryStore store;
 
@@ -510,8 +510,8 @@ class MeasurementsCard extends StatelessWidget {
       builder: (context, _) {
         // Standard measurements first, in preset order; then the rest, latest first.
         int rank(Measurement m) {
-          final i = otherPresets.indexWhere((p) => p.name == m.title);
-          return i < 0 ? otherPresets.length : i;
+          final i = measurementPresets.indexWhere((p) => p.name == m.title);
+          return i < 0 ? measurementPresets.length : i;
         }
 
         final measurements = measurementsFrom(store.entries)
@@ -527,7 +527,7 @@ class MeasurementsCard extends StatelessWidget {
               : '${m.latest.value >= prev.value ? '+' : '−'}${format((m.latest.value - prev.value).abs())}'
                   ' since ${DateFormat('d MMM').format(prev.at)}';
           return _TrendRow(
-            type: EntryType.other,
+            type: EntryType.measurement,
             icon: preset?.icon,
             name: m.title,
             value: format(m.latest.value),
@@ -544,7 +544,7 @@ class MeasurementsCard extends StatelessWidget {
               context,
               title: m.title,
               subtitle: 'Every reading, latest ${DateFormat('d MMM yyyy').format(m.latest.at)}',
-              type: EntryType.other,
+              type: EntryType.measurement,
               icon: preset?.icon,
               points: m.points,
               format: format,
@@ -554,19 +554,9 @@ class MeasurementsCard extends StatelessWidget {
           );
         }
 
-        return AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('Measurements', style: Theme.of(context).textTheme.titleMedium),
-              Text(
-                'Numbers logged under Other, such as weight. The small lines show the latest readings.',
-                style: TextStyle(color: AppColors.muted, fontSize: AppText.label),
-              ),
-              const SizedBox(height: 8),
-              for (final m in measurements) measurementRow(m),
-            ],
-          ),
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [for (final m in measurements) measurementRow(m)],
         );
       },
     );
@@ -815,8 +805,7 @@ List<Widget> _extraItems(Totals t) {
         () {
           final last = list.last;
           final total = list.fold(Duration.zero, (sum, e) => sum + e.duration);
-          if ((last.type == EntryType.other || last.type == EntryType.medicine) &&
-              last.valueWithUnit.isNotEmpty) {
+          if ((last.type != EntryType.routine) && last.valueWithUnit.isNotEmpty) {
             return '${entryTitle(last)} ${last.valueWithUnit}';
           }
           if (total > Duration.zero) return '${entryTitle(last)} ${_compact(total)}';
