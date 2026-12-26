@@ -83,13 +83,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
         final pastVisits = all.where((a) => a.isPast(now)).toList().reversed.toList();
         return Scaffold(
           backgroundColor: Colors.transparent,
-          floatingActionButton: FloatingActionButton.extended(
-            heroTag: 'add-appointment',
+          // The same button as "Invite someone", floating above the page.
+          floatingActionButton: FilledButton.icon(
             onPressed: () => showAppointmentSheet(context, store, day: _selected),
-            backgroundColor: AppColors.primary,
-            foregroundColor: AppColors.onPrimary,
-            icon: const Icon(Icons.add_rounded),
+            icon: const Icon(Icons.add_rounded, size: 20),
             label: const Text('Add appointment'),
+            style: FilledButton.styleFrom(
+              minimumSize: const Size(0, Style.buttonHeightCompact),
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              shape: const StadiumBorder(),
+              elevation: 3,
+            ),
           ),
           body: SingleChildScrollView(
             child: SafeArea(

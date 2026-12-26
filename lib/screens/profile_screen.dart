@@ -11,6 +11,7 @@ import 'account_form.dart';
 import 'family_section.dart';
 import 'onboarding_screen.dart';
 import 'passport_screen.dart';
+import 'trends_screen.dart';
 
 /// The third tab: the baby's profile (photo, name, birth date), the app's
 /// and signing in and out.
@@ -37,6 +38,8 @@ class ProfileScreen extends StatelessWidget {
                 _BabyCard(store: store),
                 const SizedBox(height: 12),
                 _PassportLink(store: store),
+                const SizedBox(height: 12),
+                MeasurementsCard(store: store),
                 const SizedBox(height: 28),
                 const SectionLabel('Family'),
                 const SizedBox(height: 10),

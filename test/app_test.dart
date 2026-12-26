@@ -202,7 +202,7 @@ void main() {
     expect((e.type, e.title, e.value), (EntryType.other, 'Doctor visit', ''));
   });
 
-  testWidgets('trends show measurements and open their chart', (tester) async {
+  testWidgets('profile shows measurements and opens their chart', (tester) async {
     final store = await _startApp(tester);
     final now = DateTime.now();
     Entry weight(int daysAgo, String kg) => Entry(
@@ -219,6 +219,10 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('Trends'));
+    await tester.pumpAndSettle();
+    expect(find.text('Measurements'), findsNothing);
+
+    await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     final row = find.text('4.1 kg');
     await tester.ensureVisible(row);

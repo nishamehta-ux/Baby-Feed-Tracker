@@ -202,15 +202,6 @@ class _TrendsScreenState extends State<TrendsScreen> {
     final previous = history[history.length - 2];
 
     final routines = routineNames(widget.store.entries, until: end);
-    // Standard measurements first, in preset order; then the rest, latest first.
-    int rank(Measurement m) {
-      final i = otherPresets.indexWhere((p) => p.name == m.title);
-      return i < 0 ? otherPresets.length : i;
-    }
-
-    final measurements = measurementsFrom(widget.store.entries, until: end)
-      ..sort((a, b) => rank(a).compareTo(rank(b)));
-
     Widget row(
       EntryType type,
       String name,
@@ -342,41 +333,6 @@ class _TrendsScreenState extends State<TrendsScreen> {
       );
     }
 
-    Widget measurementRow(Measurement m) {
-      final preset = otherPresetFor(m.title);
-      String format(double v) => [formatNumber(v), m.unit].where((s) => s.isNotEmpty).join(' ');
-      final prev = m.previous;
-      final change = prev == null
-          ? null
-          : '${m.latest.value >= prev.value ? '+' : '−'}${format((m.latest.value - prev.value).abs())}'
-              ' since ${DateFormat('d MMM').format(prev.at)}';
-      return _TrendRow(
-        type: EntryType.other,
-        icon: preset?.icon,
-        name: m.title,
-        value: format(m.latest.value),
-        detail: [
-          change ?? 'First reading',
-          '${m.points.length} reading${m.points.length == 1 ? '' : 's'}',
-        ].join(' · '),
-        trend: [
-          for (final p in m.points.skip(m.points.length > 12 ? m.points.length - 12 : 0)) p.value
-        ],
-        zeroBased: false,
-        onTap: () => showTrendSheet(
-          context,
-          title: m.title,
-          subtitle: 'Every reading, latest ${DateFormat('d MMM yyyy').format(m.latest.at)}',
-          type: EntryType.other,
-          icon: preset?.icon,
-          points: m.points,
-          format: format,
-          zeroBased: false,
-          rowLabel: (p) => DateFormat('EEE d MMM yyyy, HH:mm').format(p.at),
-        ),
-      );
-    }
-
     return AppCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -465,16 +421,6 @@ class _TrendsScreenState extends State<TrendsScreen> {
             const SizedBox(height: 8),
             for (final name in routines) routineRow(name),
           ],
-          if (measurements.isNotEmpty) ...[
-            const SizedBox(height: 24),
-            Text('Measurements', style: Theme.of(context).textTheme.titleMedium),
-            Text(
-              'Numbers logged under Other, such as weight. The small lines show the latest readings.',
-              style: TextStyle(color: AppColors.muted, fontSize: AppText.label),
-            ),
-            const SizedBox(height: 8),
-            for (final m in measurements) measurementRow(m),
-          ],
           const SizedBox(height: 24),
           Text('Each day', style: Theme.of(context).textTheme.titleMedium),
           Text(
@@ -510,6 +456,84 @@ class _TrendsScreenState extends State<TrendsScreen> {
 }
 
 /// Totals for one week or month and the number of days they cover.
+/// Every number logged under Other (weight, temperature…) with its latest
+/// reading, the change since the one before and a small line of the latest
+/// readings. Shown on Profile, under the health passport.
+class MeasurementsCard extends StatelessWidget {
+  const MeasurementsCard({super.key, required this.store});
+
+  final EntryStore store;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: store,
+      builder: (context, _) {
+        // Standard measurements first, in preset order; then the rest, latest first.
+        int rank(Measurement m) {
+          final i = otherPresets.indexWhere((p) => p.name == m.title);
+          return i < 0 ? otherPresets.length : i;
+        }
+
+        final measurements = measurementsFrom(store.entries)
+          ..sort((a, b) => rank(a).compareTo(rank(b)));
+        if (measurements.isEmpty) return const SizedBox.shrink();
+
+        Widget measurementRow(Measurement m) {
+          final preset = otherPresetFor(m.title);
+          String format(double v) => [formatNumber(v), m.unit].where((s) => s.isNotEmpty).join(' ');
+          final prev = m.previous;
+          final change = prev == null
+              ? null
+              : '${m.latest.value >= prev.value ? '+' : '−'}${format((m.latest.value - prev.value).abs())}'
+                  ' since ${DateFormat('d MMM').format(prev.at)}';
+          return _TrendRow(
+            type: EntryType.other,
+            icon: preset?.icon,
+            name: m.title,
+            value: format(m.latest.value),
+            detail: [
+              change ?? 'First reading',
+              '${m.points.length} reading${m.points.length == 1 ? '' : 's'}',
+            ].join(' · '),
+            trend: [
+              for (final p in m.points.skip(m.points.length > 12 ? m.points.length - 12 : 0))
+                p.value
+            ],
+            zeroBased: false,
+            onTap: () => showTrendSheet(
+              context,
+              title: m.title,
+              subtitle: 'Every reading, latest ${DateFormat('d MMM yyyy').format(m.latest.at)}',
+              type: EntryType.other,
+              icon: preset?.icon,
+              points: m.points,
+              format: format,
+              zeroBased: false,
+              rowLabel: (p) => DateFormat('EEE d MMM yyyy, HH:mm').format(p.at),
+            ),
+          );
+        }
+
+        return AppCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('Measurements', style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                'Numbers logged under Other, such as weight. The small lines show the latest readings.',
+                style: TextStyle(color: AppColors.muted, fontSize: AppText.label),
+              ),
+              const SizedBox(height: 8),
+              for (final m in measurements) measurementRow(m),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
 class _PeriodAverage {
   const _PeriodAverage(this.totals, this.days);
 
