@@ -57,6 +57,22 @@ class Style {
   static const danger = Color(0xFFA33A2E);
   static const dangerDark = Color(0xFFE58B7F);
 
+  // ------------------------------------------------- Page background --
+  //
+  // Behind every page: three soft colour blobs (top left, middle, bottom
+  // right) over a plain base. Light mode mixes each blob toward white by
+  // [gradientWhite] and shows it at [gradientLight] strength; dark mode shows
+  // the blobs as they are at [gradientDark] strength.
+
+  static const gradientTopLeft = Color(0xFF4FC9E3); // cyan
+  static const gradientMiddle = Color(0xFF4A7BE0); // blue
+  static const gradientBottomRight = Color(0xFF7B3FE4); // violet
+  static const gradientLightBase = Color(0xFFE9E9EC);
+  static const gradientDarkBase = Color(0xFF0E0E0E);
+  static const gradientWhite = 0.55; // 0 = as is, 1 = white
+  static const gradientLight = 0.45; // 0 = none, 1 = full colour
+  static const gradientDark = 0.11;
+
   // -------------------------------------------------------- Icon pastels --
   //
   // Soft fills behind entry icons, one per kind of entry. They only ever sit

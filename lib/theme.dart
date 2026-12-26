@@ -39,12 +39,25 @@ class AppColors {
   static Color get muted => _pick(Style.lightMuted, Style.darkMuted);
   static Color get background => _pick(Style.lightGround, Style.darkGround);
 
+  /// The plain colour under the page gradient.
+  static Color get pageBase => _pick(Style.gradientLightBase, Style.gradientDarkBase);
+
+  /// The three page-gradient blobs, as they show in this mode.
+  static List<Color> get pageBlobs => [
+        Style.gradientTopLeft,
+        Style.gradientMiddle,
+        Style.gradientBottomRight,
+      ].map((c) {
+        final tint = dark ? c : Color.lerp(c, Colors.white, Style.gradientWhite)!;
+        return tint.withValues(alpha: dark ? Style.gradientDark : Style.gradientLight);
+      }).toList();
+
   /// Cards and sheets.
   static Color get surface => _pick(Style.lightSurface, Style.darkSurface);
 
   /// The top of each tab: the page itself, so nothing heavy sits behind the
   /// title.
-  static Color get header => background;
+  static Color get header => Colors.transparent;
 
   /// Inset fills inside cards (chips, idle tiles, steppers).
   static Color get field => _pick(Style.lightSoft, Style.darkSoft);
@@ -197,7 +210,9 @@ ThemeData buildTheme() {
     brightness: brightness,
     colorScheme: scheme,
     fontFamily: Style.font,
-    scaffoldBackgroundColor: AppColors.background,
+    // Pages draw the gradient themselves (PageBackground), so scaffolds are
+    // see-through.
+    scaffoldBackgroundColor: Colors.transparent,
     useMaterial3: true,
     textTheme: TextTheme(
       headlineMedium: TextStyle(
