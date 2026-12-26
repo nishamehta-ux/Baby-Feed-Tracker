@@ -74,7 +74,8 @@ void main() {
     // The Trends tab lists today; tapping it comes back to the Today summary.
     await tester.tap(find.text('Trends'));
     await tester.pumpAndSettle();
-    expect(find.text('Average per day'), findsOneWidget);
+    expect(find.text('Average per day'), findsNothing);
+    expect(find.textContaining('averages a day'), findsOneWidget);
     final now = DateTime.now();
     final dayRow = find.byKey(ValueKey('day-${now.year}-${now.month}-${now.day}'));
     expect(find.descendant(of: dayRow, matching: find.text('60 ml')), findsOneWidget);

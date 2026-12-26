@@ -313,11 +313,12 @@ class _TrendsScreenState extends State<TrendsScreen> {
 
     final averages = [
       row(EntryType.breast, 'Breastfeeding', (t) => t.breast.inSeconds / 60,
-          (v) => formatDuration(Duration(minutes: v.round()))),
-      row(EntryType.bottle, 'Formula', (t) => t.bottleMl.toDouble(), (v) => '${v.round()} ml'),
+          (v) => '${formatDuration(Duration(minutes: v.round()))} a day'),
+      row(EntryType.bottle, 'Formula', (t) => t.bottleMl.toDouble(),
+          (v) => '${v.round()} ml a day'),
       row(EntryType.breastMilk, 'Breast milk by bottle', (t) => t.breastMilkMl.toDouble(),
-          (v) => '${v.round()} ml'),
-      row(EntryType.pump, 'Pumped', (t) => t.pumpMl.toDouble(), (v) => '${v.round()} ml'),
+          (v) => '${v.round()} ml a day'),
+      row(EntryType.pump, 'Pumped', (t) => t.pumpMl.toDouble(), (v) => '${v.round()} ml a day'),
       row(EntryType.diaper, 'Diapers', (t) => t.diaperCount.toDouble(), _perDay),
     ];
     final routineTiles = [for (final name in routines) routineRow(name)];
@@ -385,7 +386,6 @@ class _TrendsScreenState extends State<TrendsScreen> {
             ],
           ),
           const SizedBox(height: 24),
-          Text('Average per day', style: Theme.of(context).textTheme.titleMedium),
           if (isCurrent && elapsed > 1)
             Text(
               "Today is added once it's over.",
@@ -400,7 +400,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
             ),
           const SizedBox(height: 8),
           Text(
-            'Feeds and diapers are per day; routines are times in these 7 days, '
+            'Feeds and diapers are averages a day; routines are times in these 7 days, '
             'or time a day for timed ones like sleep. Tap a number to see how it '
             "has changed over the last $_span weeks. Close the ones you don't need.",
             style: TextStyle(color: AppColors.muted, fontSize: AppText.label),
