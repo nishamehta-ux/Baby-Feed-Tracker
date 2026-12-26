@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'data/entry_store.dart';
 import 'screens/main_shell.dart';
@@ -7,6 +8,10 @@ import 'theme.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // A separate store for a preview build (e.g. --dart-define=PREFS_PREFIX=newuser.)
+  // so it never sees another build's saved data.
+  const prefix = String.fromEnvironment('PREFS_PREFIX');
+  if (prefix.isNotEmpty) SharedPreferences.setPrefix(prefix);
   final store = EntryStore();
   await store.load();
   runApp(BabyFeedTrackerApp(store: store));
