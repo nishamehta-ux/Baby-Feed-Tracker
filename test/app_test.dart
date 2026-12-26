@@ -814,7 +814,7 @@ void main() {
     await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
     expect(find.text("We've got you, day and night"), findsOneWidget);
-    expect(find.text('Share the load with your partner and family'), findsOneWidget);
+    expect(find.text('Share with family'), findsOneWidget);
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 

@@ -271,13 +271,14 @@ class _WelcomePage extends StatelessWidget {
 class _FeaturesPage extends StatelessWidget {
   const _FeaturesPage();
 
-  static const _features = [
-    (Icons.touch_app_rounded, 'Log a feed, nap or diaper change in one tap'),
-    (Icons.view_timeline_rounded, 'See the whole day at a glance, even at 3am'),
-    (Icons.insights_rounded, "Watch your baby's rhythms take shape"),
-    (Icons.calendar_month_rounded, 'Never miss a check-up or vaccination'),
-    (Icons.health_and_safety_rounded, 'Have the answers ready for the doctor'),
-    (Icons.group_add_rounded, 'Share the load with your partner and family'),
+  /// Six things the app does, as colourful tiles: an icon and a few words.
+  static final _features = [
+    (Icons.touch_app_rounded, 'One-tap logging', Style.entryFeed),
+    (Icons.view_timeline_rounded, 'Your day at a glance', Style.mist),
+    (Icons.insights_rounded, 'Rhythms and trends', Style.entryRoutine),
+    (Icons.calendar_month_rounded, 'Check-up reminders', Style.mint),
+    (Icons.health_and_safety_rounded, 'Health passport', Style.entryMedicine),
+    (Icons.group_add_rounded, 'Share with family', Style.entryMeasurement),
   ];
 
   @override
@@ -288,23 +289,49 @@ class _FeaturesPage extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text("We've got you, day and night", style: Theme.of(context).textTheme.headlineMedium),
-          const SizedBox(height: 24),
-          for (final (icon, text) in _features)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Row(
-                children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(color: AppColors.selected, shape: BoxShape.circle),
-                    child: Icon(icon, size: 22, color: AppColors.onSelected),
+          const SizedBox(height: 6),
+          Text('Everything in one place, even at 3am.',
+              style: TextStyle(color: AppColors.muted, height: 1.35)),
+          const SizedBox(height: 20),
+          GridView.count(
+            crossAxisCount: 2,
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            mainAxisSpacing: 12,
+            crossAxisSpacing: 12,
+            childAspectRatio: 1.15,
+            children: [
+              for (final (icon, text, color) in _features)
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: color,
+                    borderRadius: BorderRadius.circular(AppRadius.tile),
                   ),
-                  const SizedBox(width: 14),
-                  Expanded(child: Text(text, style: Theme.of(context).textTheme.titleMedium)),
-                ],
-              ),
-            ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(color: AppColors.surface, shape: BoxShape.circle),
+                        child: Icon(icon, size: 24, color: AppColors.ink),
+                      ),
+                      const Spacer(),
+                      Text(
+                        text,
+                        style: TextStyle(
+                          fontSize: AppText.subtitle,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.ink,
+                          height: 1.2,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+            ],
+          ),
         ],
       ),
     );
