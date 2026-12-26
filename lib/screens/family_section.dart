@@ -48,8 +48,8 @@ class FamilyCard extends StatelessWidget {
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: BoxDecoration(color: AppColors.field, shape: BoxShape.circle),
-                  child: Icon(Icons.diversity_1_rounded, size: 22, color: AppColors.ink),
+                  decoration: BoxDecoration(color: AppColors.selected, shape: BoxShape.circle),
+                  child: Icon(Icons.diversity_1_rounded, size: 22, color: AppColors.onSelected),
                 ),
                 const SizedBox(width: 12),
                 Expanded(

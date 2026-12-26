@@ -5,7 +5,6 @@ import 'data/entry_store.dart';
 import 'screens/main_shell.dart';
 import 'screens/onboarding_screen.dart';
 import 'theme.dart';
-import 'widgets/common.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -49,8 +48,6 @@ class _BabyFeedTrackerAppState extends State<BabyFeedTrackerApp> with WidgetsBin
           title: 'Oh baby baby!',
           debugShowCheckedModeBanner: false,
           theme: buildTheme(),
-          // One gradient behind every page; the pages themselves are see-through.
-          builder: (context, child) => PageBackground(child: child ?? const SizedBox()),
           // First time: the welcome, then Today.
           home: widget.store.onboarded
               ? MainShell(store: widget.store)

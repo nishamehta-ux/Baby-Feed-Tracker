@@ -188,7 +188,7 @@ class _Dots extends StatelessWidget {
             width: i == current ? 22 : 8,
             height: 8,
             decoration: BoxDecoration(
-              color: i == current ? AppColors.ink : AppColors.divider,
+              color: i == current ? AppColors.primary : AppColors.divider,
               borderRadius: BorderRadius.circular(4),
             ),
           ),
@@ -297,8 +297,8 @@ class _FeaturesPage extends StatelessWidget {
                   Container(
                     width: 44,
                     height: 44,
-                    decoration: BoxDecoration(color: AppColors.field, shape: BoxShape.circle),
-                    child: Icon(icon, size: 22, color: AppColors.ink),
+                    decoration: BoxDecoration(color: AppColors.selected, shape: BoxShape.circle),
+                    child: Icon(icon, size: 22, color: AppColors.onSelected),
                   ),
                   const SizedBox(width: 14),
                   Expanded(child: Text(text, style: Theme.of(context).textTheme.titleMedium)),

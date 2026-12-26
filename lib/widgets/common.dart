@@ -27,46 +27,6 @@ class AppCard extends StatelessWidget {
   }
 }
 
-/// The page gradient: soft blobs top left, middle and bottom right over the
-/// base colour. Wraps each full page.
-class PageBackground extends StatelessWidget {
-  const PageBackground({super.key, required this.child});
-
-  final Widget child;
-
-  static const _spots = [
-    (Alignment(-0.64, -0.56), 1.5),
-    (Alignment(0.1, 0.04), 1.6),
-    (Alignment(0.76, 0.64), 1.5),
-  ];
-
-  @override
-  Widget build(BuildContext context) {
-    final blobs = AppColors.pageBlobs;
-    return DecoratedBox(
-      decoration: BoxDecoration(color: AppColors.pageBase),
-      child: Stack(
-        children: [
-          for (var i = 0; i < 3; i++)
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: RadialGradient(
-                    center: _spots[i].$1,
-                    radius: _spots[i].$2,
-                    colors: [blobs[i], blobs[i].withValues(alpha: 0)],
-                    stops: const [0, 0.72],
-                  ),
-                ),
-              ),
-            ),
-          Positioned.fill(child: child),
-        ],
-      ),
-    );
-  }
-}
-
 /// Light blue header background with a gently curved bottom edge.
 class HeaderBackground extends StatelessWidget {
   const HeaderBackground({super.key, required this.height});
@@ -271,8 +231,8 @@ class NudgeCard extends StatelessWidget {
           Container(
             width: 52,
             height: 52,
-            decoration: BoxDecoration(color: AppColors.field, shape: BoxShape.circle),
-            child: Icon(icon, size: 26, color: AppColors.ink),
+            decoration: BoxDecoration(color: AppColors.selected, shape: BoxShape.circle),
+            child: Icon(icon, size: 26, color: AppColors.onSelected),
           ),
           const SizedBox(height: 16),
           Text(title, style: Theme.of(context).textTheme.titleLarge),

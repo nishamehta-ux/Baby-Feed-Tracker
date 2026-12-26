@@ -6,9 +6,7 @@ import 'package:flutter/material.dart';
 //  Every font, colour, size and corner in the app comes from this file.
 //  Change a value, save, and the whole app follows (hot reload is enough).
 //
-//  Colours are written as 0xFF + the hex code, so #FFEA4B is 0xFFFFEA4B.
-//  The design board these values come from is the "Oh baby baby! new look
-//  preview" artifact.
+//  Colours are written as 0xFF + the hex code, so #3D5A70 is 0xFF3D5A70.
 // ============================================================================
 
 class Style {
@@ -17,66 +15,53 @@ class Style {
   /// The one font family, bundled in assets/fonts (Regular, Medium, Bold).
   static const font = 'Google Sans';
 
-  // ---------------------------------------------- Primary and secondary --
+  // -------------------------------------------------------------- Palette --
+  //
+  // Main colours: taupe, mint and mist on a linen page, with charcoal text
+  // and a steel-blue main button.
 
-  /// The main action on a screen: the main button, "Add an entry". Always a
-  /// fill with [onPrimary] on it.
-  static const primary = Color(0xFF1D1128);
+  static const taupe = Color(0xFFEDDCD2);
+  static const mint = Color(0xFFDBE7E4);
+  static const mist = Color(0xFFD6E2E9); // welcome circle, baby photo circle
+  static const linen = Color(0xFFF0EFEB);
+
+  // ------------------------------------------------------- Colour roles --
+
+  /// The main action on a screen: the main button, "Add an entry". A fill
+  /// with [onPrimary] on it (7.3:1). Also used for thin accent text and lines.
+  static const primary = Color(0xFF3D5A70);
   static const onPrimary = Color(0xFFFFFFFF);
 
-  /// What is chosen or running: the selected tab, a chosen chip or segment,
-  /// today in the calendar, a running timer. A fill with [onSecondary] on it.
-  static const secondary = Color(0xFF9284EF);
-  static const onSecondary = Color(0xFFFFFFFF);
+  /// What is chosen or running: the selected tab, chips and segments, a
+  /// running timer, the icon circles on cards. Text on it is [ink].
+  static const selected = Color(0xFFB8CDDB);
 
-  /// Purple as thin text, lines and small icons ("Skip", "Log in", calendar
-  /// dots).
-  static const textLight = primary;
-
-  // ------------------------------------------------------------ Neutrals --
-
-  static const lightGround = Color(0xFFF4F4F1); // the page
-  static const lightSurface = Color(0xFFFFFFFF); // cards and sheets
-  static const lightSoft = Color(0xFFEDEDE9); // chips, fields, idle tiles
-  static const lightInk = Color(0xFF111111); // text and icons
-  static const lightMuted = Color(0xFF5E5D5D); // secondary text
-  static const lightLine = Color(0xFFE4E4E0); // dividers
-
+  static const ink = Color(0xFF263241); // text and icons (charcoal)
+  static const muted = Color(0xFF5C6570); // secondary text
+  static const page = Color(0xFFE9E7E1); // the page behind the cards
+  static const surface = Color(0xFFFFFFFF); // cards and sheets
+  static const field = Color(0xFFF1EFEA); // chips, fields, idle tiles
+  static const softBorder = mist;
+  static const tag = mint;
+  static const divider = Color(0xFFE2DFD8);
   static const danger = Color(0xFFA33A2E);
 
-  // ------------------------------------------------- Page background --
+  // -------------------------------------------------- Entry colours --
   //
-  // Behind every page: three soft colour blobs (top left, middle, bottom
-  // right) over a plain base. Each blob is mixed toward white by
-  // [gradientWhite] and shown at [gradientLight] strength.
+  // The fill behind each kind of entry's icon, and its drawer header. Feeds
+  // share one colour (their icons tell them apart).
 
-  static const gradientTopLeft = Color(0xFF4FC9E3); // cyan
-  static const gradientMiddle = Color(0xFF4A7BE0); // blue
-  static const gradientBottomRight = Color(0xFF7B3FE4); // violet
-  static const gradientLightBase = Color(0xFFE9E9EC);
-  static const gradientWhite = 0.55; // 0 = as is, 1 = white
-  static const gradientLight = 0.2; // 0 = none, 1 = full colour
+  static const entryFeed = Color(0xFFE8CFC0); // breastfeeding, bottle, breast milk
+  static const entryPump = Color(0xFFC9DAE5);
+  static const entryDiaper = Color(0xFFCBDFD8);
+  static const entryRoutine = Color(0xFFDDD5EA); // sleep and routines
 
-  // -------------------------------------------------------- Icon pastels --
-  //
-  // Soft fills behind entry icons, one per kind of entry. They only ever sit
-  // behind icons, so the purples stay the colours that ask for a tap.
-
-  static const pastelFeed = Color(0xFFF2E1F7); // breastfeeding, baby photo
-  static const pastelBottle = Color(0xFFFFF2BF); // bottle, breast milk
-  static const pastelPump = Color(0xFFDCEAFB); // pumping, health passport
-  static const pastelDiaper = Color(0xFFDAF2E2);
-  static const pastelSleep = Color(0xFFE3E1FA); // sleep and routines
-  static const pastelGrowth = Color(0xFFFBE2D5);
-  static const pastelWelcome = Color(0xFFE8FF8A); // the welcome screen circle
-
-  /// Deeper steps of the pastels for thin lines and small icons, such as
-  /// chart lines (each at least 4.5:1 on white).
-  static const lineFeed = Color(0xFF7E4A92);
-  static const lineBottle = Color(0xFF7A6400);
-  static const linePump = Color(0xFF2F5F8F);
-  static const lineDiaper = Color(0xFF2E6B47);
-  static const lineSleep = Color(0xFF5A52A6);
+  /// Deeper steps of the entry colours for thin lines and small icons, such
+  /// as chart lines (each at least 4.5:1 on white).
+  static const lineFeed = Color(0xFF8E6A57);
+  static const linePump = Color(0xFF4F7189);
+  static const lineDiaper = Color(0xFF4F7A6C);
+  static const lineRoutine = Color(0xFF6E6290);
 
   // ------------------------------------------------------------- Corners --
 

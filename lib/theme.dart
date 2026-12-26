@@ -8,73 +8,60 @@ export 'style.dart';
 /// Colour roles for the app. The values live in style.dart; this class
 /// gives each one a job:
 /// - a calm neutral base: [background] with [surface] cards and [ink] text;
-/// - [primary] purple for the main action, with [onPrimary] on it;
-/// - [selected], the lighter secondary purple, for anything chosen or running;
-/// - one soft pastel per kind of entry, only ever behind icons.
+/// - one action colour, [primary], for the main button on a screen;
+/// - one selection colour, [selected], for anything chosen or running;
+/// - one soft colour per group of entries: feeds, pumping, diapers, routines.
 class AppColors {
-  /// Logo colours (the mark's face and features), kept as drawn.
-  static const taupe = Color(0xFFEDDCD2);
-  static const slate = Color(0xFF263241);
+  static const taupe = Style.taupe;
+  static const mint = Style.mint;
+  static const mist = Style.mist;
+  static const linen = Style.linen;
+
+  /// Charcoal, also used by the logo's features.
+  static const slate = Style.ink;
 
   static Color get primary => Style.primary;
   static Color get onPrimary => Style.onPrimary;
 
-  /// Purple as text, thin lines and small icons on the page or a card.
-  static Color get accentText => Style.textLight;
+  /// The action colour as text, thin lines and small icons.
+  static Color get accentText => Style.primary;
 
-  static Color get ink => Style.lightInk;
-  static Color get muted => Style.lightMuted;
-  static Color get background => Style.lightGround;
-
-  /// The plain colour under the page gradient.
-  static Color get pageBase => Style.gradientLightBase;
-
-  /// The three page-gradient blobs, as they show in this mode.
-  static List<Color> get pageBlobs => [
-        Style.gradientTopLeft,
-        Style.gradientMiddle,
-        Style.gradientBottomRight,
-      ].map((c) {
-        final tint = Color.lerp(c, Colors.white, Style.gradientWhite)!;
-        return tint.withValues(alpha: Style.gradientLight);
-      }).toList();
+  static Color get ink => Style.ink;
+  static Color get muted => Style.muted;
+  static Color get background => Style.page;
 
   /// Cards and sheets.
-  static Color get surface => Style.lightSurface;
+  static Color get surface => Style.surface;
 
   /// The top of each tab: the page itself, so nothing heavy sits behind the
   /// title.
-  static Color get header => Colors.transparent;
+  static Color get header => background;
 
   /// Inset fills inside cards (chips, idle tiles, steppers).
-  static Color get field => Style.lightSoft;
-  static Color get softBorder => Style.lightLine;
-  static Color get tag => field;
-  static Color get divider => Style.lightLine;
+  static Color get field => Style.field;
+  static Color get softBorder => Style.softBorder;
+  static Color get tag => Style.tag;
+  static Color get divider => Style.divider;
   static Color get danger => Style.danger;
 
-  /// Selected and running states (segments, pills, a timed side): the
-  /// secondary purple, so one colour means "this one".
-  static Color get selected => Style.secondary;
-  static Color get onSelected => Style.onSecondary;
+  /// Selected and running states (segments, pills, a timed side). Kept apart
+  /// from [primary], which is only for the main action on a screen.
+  static Color get selected => Style.selected;
+  static Color get onSelected => Style.ink;
 
   /// The circle behind the mark on the welcome screen.
-  static Color get hero => Style.pastelWelcome;
+  static Color get hero => Style.mist;
 
   /// The circle behind the baby's mark when there is no photo.
-  static Color get babyCircle => Style.pastelFeed;
+  static Color get babyCircle => Style.mist;
 
-  /// The circle behind the health passport icon.
-  static Color get health => Style.pastelPump;
-
-  /// The pastel behind each kind of entry's icon, and its drawer header.
-  /// Other is the card colour with an outline.
+  /// Fill for each kind of entry: the icon circle and the drawer header.
+  /// Feeds share one colour; Other is the card colour with an outline.
   static Color forType(EntryType type) => switch (type) {
-        EntryType.breast => Style.pastelFeed,
-        EntryType.bottle || EntryType.breastMilk => Style.pastelBottle,
-        EntryType.pump => Style.pastelPump,
-        EntryType.diaper => Style.pastelDiaper,
-        EntryType.routine => Style.pastelSleep,
+        EntryType.breast || EntryType.bottle || EntryType.breastMilk => Style.entryFeed,
+        EntryType.pump => Style.entryPump,
+        EntryType.diaper => Style.entryDiaper,
+        EntryType.routine => Style.entryRoutine,
         EntryType.other => surface,
       };
 
@@ -87,17 +74,16 @@ class AppColors {
   /// Kinds drawn as a plain tile with an outline.
   static bool outlined(EntryType type) => type == EntryType.other;
 
-  /// Text and icons placed on a [forType] fill: thin ink lines.
+  /// Text and icons placed on a [forType] fill.
   static Color onType(EntryType type) => ink;
 
-  /// Deeper steps of the pastels for thin lines and
-  /// small icons, which the soft fills are too pale for.
+  /// Deeper steps of the same hues for thin lines and small icons, which the
+  /// fills are too soft for.
   static Color lineForType(EntryType type) => switch (type) {
-        EntryType.breast => Style.lineFeed,
-        EntryType.bottle || EntryType.breastMilk => Style.lineBottle,
+        EntryType.breast || EntryType.bottle || EntryType.breastMilk => Style.lineFeed,
         EntryType.pump => Style.linePump,
         EntryType.diaper => Style.lineDiaper,
-        EntryType.routine => Style.lineSleep,
+        EntryType.routine => Style.lineRoutine,
         EntryType.other => muted,
       };
 }
@@ -113,15 +99,15 @@ class AppRadius {
 /// A light lift for cards and tiles in light mode, so white surfaces separate
 /// from the page.
 List<BoxShadow> get cardShadow => const [
-      BoxShadow(color: Color(0x0A111111), blurRadius: 2, offset: Offset(0, 1)),
-      BoxShadow(color: Color(0x08111111), blurRadius: 12, offset: Offset(0, 4)),
+      BoxShadow(color: Color(0x0F263241), blurRadius: 2, offset: Offset(0, 1)),
+      BoxShadow(color: Color(0x0D263241), blurRadius: 12, offset: Offset(0, 4)),
     ];
 
 /// Stronger shadow for the one card on a screen that should stand out (the
 /// live timer).
 List<BoxShadow> get raisedShadow => [
       BoxShadow(
-        color: const Color(0x1A111111),
+        color: const Color(0x1F263241),
         blurRadius: 24,
         offset: const Offset(0, 8),
       ),
@@ -160,19 +146,17 @@ ThemeData buildTheme() {
   // Every role the Material widgets read is set from the palette, so no
   // generated colour (such as the default lilac) shows anywhere.
   final scheme = ColorScheme.fromSeed(seedColor: Style.primary, brightness: brightness).copyWith(
-    // Material's own text, lines and pickers use the purple that reads on
-    // this background; the app's filled buttons use the primary itself.
-    primary: AppColors.accentText,
-    onPrimary: Colors.white,
+    primary: AppColors.primary,
+    onPrimary: AppColors.onPrimary,
     primaryContainer: AppColors.selected,
-    onPrimaryContainer: Style.onSecondary,
+    onPrimaryContainer: AppColors.ink,
     secondary: AppColors.selected,
-    onSecondary: Style.onSecondary,
+    onSecondary: AppColors.ink,
     secondaryContainer: AppColors.selected,
-    onSecondaryContainer: Style.onSecondary,
-    tertiary: AppColors.field,
+    onSecondaryContainer: AppColors.ink,
+    tertiary: AppColors.taupe,
     onTertiary: AppColors.ink,
-    tertiaryContainer: AppColors.field,
+    tertiaryContainer: AppColors.taupe,
     onTertiaryContainer: AppColors.ink,
     surface: AppColors.surface,
     onSurface: AppColors.ink,
@@ -187,7 +171,7 @@ ThemeData buildTheme() {
     outlineVariant: AppColors.divider,
     inverseSurface: AppColors.ink,
     onInverseSurface: AppColors.background,
-    inversePrimary: AppColors.accentText,
+    inversePrimary: AppColors.selected,
     error: AppColors.danger,
     onError: AppColors.onPrimary,
   );
@@ -195,9 +179,7 @@ ThemeData buildTheme() {
     brightness: brightness,
     colorScheme: scheme,
     fontFamily: Style.font,
-    // Pages draw the gradient themselves (PageBackground), so scaffolds are
-    // see-through.
-    scaffoldBackgroundColor: Colors.transparent,
+    scaffoldBackgroundColor: AppColors.background,
     useMaterial3: true,
     textTheme: TextTheme(
       headlineMedium: TextStyle(
@@ -245,7 +227,7 @@ ThemeData buildTheme() {
     progressIndicatorTheme: ProgressIndicatorThemeData(color: AppColors.accentText),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: AppColors.ink,
-      selectionColor: Style.secondary.withValues(alpha: 0.4),
+      selectionColor: AppColors.selected,
       selectionHandleColor: AppColors.accentText,
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(
@@ -253,7 +235,7 @@ ThemeData buildTheme() {
         selectedBackgroundColor: AppColors.selected,
         selectedForegroundColor: AppColors.onSelected,
         foregroundColor: AppColors.ink,
-        side: BorderSide(color: AppColors.divider, width: Style.buttonBorder),
+        side: BorderSide(color: AppColors.selected, width: Style.buttonBorder),
         textStyle: const TextStyle(fontFamily: Style.font, fontWeight: FontWeight.w700),
       ),
     ),
@@ -267,7 +249,7 @@ ThemeData buildTheme() {
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: AppColors.ink,
-      actionTextColor: Style.secondary,
+      actionTextColor: AppColors.taupe,
     ),
     dialogTheme: DialogThemeData(backgroundColor: AppColors.surface),
     bottomSheetTheme: BottomSheetThemeData(backgroundColor: AppColors.surface),

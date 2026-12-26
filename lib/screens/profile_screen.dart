@@ -415,8 +415,8 @@ class _PassportLink extends StatelessWidget {
               Container(
                 width: 44,
                 height: 44,
-                decoration: BoxDecoration(color: AppColors.health, shape: BoxShape.circle),
-                child: Icon(Icons.health_and_safety_rounded, color: AppColors.ink),
+                decoration: BoxDecoration(color: AppColors.selected, shape: BoxShape.circle),
+                child: Icon(Icons.health_and_safety_rounded, color: AppColors.onSelected),
               ),
               const SizedBox(width: 14),
               Expanded(
