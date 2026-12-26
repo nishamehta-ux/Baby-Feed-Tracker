@@ -47,7 +47,7 @@ class AppColors {
   /// Selected and running states (segments, pills, a timed side). Kept apart
   /// from [primary], which is only for the main action on a screen.
   static Color get selected => Style.selected;
-  static Color get onSelected => Style.ink;
+  static Color get onSelected => Style.onSelected;
 
   /// The circle behind the mark on the welcome screen.
   static Color get hero => Style.mist;
@@ -153,11 +153,11 @@ ThemeData buildTheme() {
     primary: AppColors.primary,
     onPrimary: AppColors.onPrimary,
     primaryContainer: AppColors.selected,
-    onPrimaryContainer: AppColors.ink,
+    onPrimaryContainer: AppColors.onSelected,
     secondary: AppColors.selected,
-    onSecondary: AppColors.ink,
+    onSecondary: AppColors.onSelected,
     secondaryContainer: AppColors.selected,
-    onSecondaryContainer: AppColors.ink,
+    onSecondaryContainer: AppColors.onSelected,
     tertiary: AppColors.taupe,
     onTertiary: AppColors.ink,
     tertiaryContainer: AppColors.taupe,
@@ -231,7 +231,7 @@ ThemeData buildTheme() {
     progressIndicatorTheme: ProgressIndicatorThemeData(color: AppColors.accentText),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: AppColors.ink,
-      selectionColor: AppColors.selected,
+      selectionColor: AppColors.selected.withValues(alpha: 0.3),
       selectionHandleColor: AppColors.accentText,
     ),
     segmentedButtonTheme: SegmentedButtonThemeData(

@@ -6,7 +6,7 @@ import 'package:flutter/material.dart';
 //  Every font, colour, size and corner in the app comes from this file.
 //  Change a value, save, and the whole app follows (hot reload is enough).
 //
-//  Colours are written as 0xFF + the hex code, so #3D5A70 is 0xFF3D5A70.
+//  Colours are written as 0xFF + the hex code, so #17192C is 0xFF17192C.
 // ============================================================================
 
 class Style {
@@ -18,7 +18,7 @@ class Style {
   // -------------------------------------------------------------- Palette --
   //
   // Main colours: taupe, mint and mist on a linen page, with charcoal text
-  // and a steel-blue main button.
+  // a near-black navy main button and an indigo for what is selected.
 
   static const taupe = Color(0xFFEDDCD2);
   static const mint = Color(0xFFDBE7E4);
@@ -28,17 +28,18 @@ class Style {
   // ------------------------------------------------------- Colour roles --
 
   /// The main action on a screen: the main button, "Add an entry". A fill
-  /// with [onPrimary] on it (7.3:1). Also used for thin accent text and lines.
-  static const primary = Color(0xFF3D5A70);
+  /// with [onPrimary] on it (17:1). Also used for thin accent text and lines.
+  static const primary = Color(0xFF17192C);
   static const onPrimary = Color(0xFFFFFFFF);
 
   /// What is chosen or running: the selected tab, chips and segments, a
-  /// running timer, the icon circles on cards. Text on it is [ink].
-  static const selected = Color(0xFFB8CDDB);
+  /// running timer, the icon circles on cards. Text on it is [onSelected].
+  static const selected = Color(0xFF5962A4);
+  static const onSelected = Color(0xFFFFFFFF); // 6:1 on [selected]
 
   static const ink = Color(0xFF263241); // text and icons (charcoal)
   static const muted = Color(0xFF5C6570); // secondary text
-  static const page = Color(0xFFE9E7E1); // the page behind the cards
+  static const page = Color(0xFFF6F4F1); // the page behind the cards
   static const surface = Color(0xFFFFFFFF); // cards and sheets
   static const field = Color(0xFFF1EFEA); // chips, fields, idle tiles
   static const softBorder = mist;
