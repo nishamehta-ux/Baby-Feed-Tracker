@@ -55,17 +55,21 @@ const otherPresets = <OtherPreset>[
       valueLabel: 'Temperature',
       unit: '°C',
       numeric: true),
+  OtherPreset(name: 'Baby first', icon: Icons.star_rounded, valueLabel: 'What happened'),
+];
+
+/// What the Medicine and vaccines drawer can log.
+const medicinePresets = <OtherPreset>[
   OtherPreset(
       name: 'Medicine',
       icon: Icons.medication_liquid_rounded,
       valueLabel: 'Which medicine and dose'),
   OtherPreset(name: 'Vaccine', icon: Icons.vaccines_rounded, valueLabel: 'Which vaccine'),
-  OtherPreset(name: 'Baby first', icon: Icons.star_rounded, valueLabel: 'What happened'),
 ];
 
 /// The preset an Other entry was made from, if its name matches one.
 OtherPreset? otherPresetFor(String title) {
-  for (final p in otherPresets) {
+  for (final p in [...otherPresets, ...medicinePresets]) {
     if (p.name == title) return p;
   }
   return null;
@@ -81,6 +85,6 @@ IconData? _routineIcon(String title) {
 /// The icon to show for [e]: its routine or preset icon when it has one.
 IconData iconForEntry(Entry e) => switch (e.type) {
       EntryType.routine => _routineIcon(e.title) ?? iconForType(e.type),
-      EntryType.other => otherPresetFor(e.title)?.icon ?? iconForType(e.type),
+      EntryType.other || EntryType.medicine => otherPresetFor(e.title)?.icon ?? iconForType(e.type),
       _ => iconForType(e.type),
     };

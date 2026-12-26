@@ -815,7 +815,8 @@ List<Widget> _extraItems(Totals t) {
         () {
           final last = list.last;
           final total = list.fold(Duration.zero, (sum, e) => sum + e.duration);
-          if (last.type == EntryType.other && last.valueWithUnit.isNotEmpty) {
+          if ((last.type == EntryType.other || last.type == EntryType.medicine) &&
+              last.valueWithUnit.isNotEmpty) {
             return '${entryTitle(last)} ${last.valueWithUnit}';
           }
           if (total > Duration.zero) return '${entryTitle(last)} ${_compact(total)}';

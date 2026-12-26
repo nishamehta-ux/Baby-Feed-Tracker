@@ -46,9 +46,14 @@ Future<void> showAddMenu(BuildContext context, EntryStore store) async {
             _MenuOption(
                 type: EntryType.routine, title: 'Routine', subtitle: 'Bath, tummy time, walks…'),
             _MenuOption(
+              type: EntryType.medicine,
+              title: 'Medicine and vaccines',
+              subtitle: 'Doses given and vaccines',
+            ),
+            _MenuOption(
               type: EntryType.other,
               title: 'Other',
-              subtitle: 'Weight, temperature, medicine, vaccines, firsts…',
+              subtitle: 'Weight, height, temperature, firsts…',
             ),
           ],
         ),
@@ -204,7 +209,7 @@ class _EntrySheetState extends State<EntrySheet> {
         _title = e.title;
         _customTitle = !routinePresets.any((p) => p.$1 == e.title);
         _titleText.text = _customTitle ? e.title : '';
-      case EntryType.other:
+      case EntryType.other || EntryType.medicine:
         _timerTime = e.duration;
         _title = e.title;
         _customTitle = otherPresetFor(e.title) == null;
@@ -519,7 +524,7 @@ class _EntrySheetState extends State<EntrySheet> {
         EntryType.bottle || EntryType.breastMilk => _amountMl > 0,
         EntryType.pump => _timerElapsed > Duration.zero || _pumpTotalMl > 0,
         EntryType.diaper => _wet || _dirty || _dry,
-        EntryType.routine || EntryType.other => _title.isNotEmpty ||
+        EntryType.routine || EntryType.other || EntryType.medicine => _title.isNotEmpty ||
             _titleText.text.isNotEmpty ||
             _valueText.text.isNotEmpty ||
             _timerElapsed > Duration.zero,
@@ -562,7 +567,7 @@ class _EntrySheetState extends State<EntrySheet> {
         if (!_wet && !_dirty && !_dry) return 'Choose wet, dirty or dry.';
       case EntryType.routine:
         if (_finalTitle.isEmpty) return 'Choose a routine or type one.';
-      case EntryType.other:
+      case EntryType.other || EntryType.medicine:
         if (_finalTitle.isEmpty) return 'Choose what you are logging or type it.';
         final preset = _preset;
         if (preset != null && preset.numeric) {
@@ -605,7 +610,11 @@ class _EntrySheetState extends State<EntrySheet> {
       start: _start,
       end: switch (_type) {
         EntryType.breast => _start.add(_breastTotal),
-        EntryType.pump || EntryType.routine || EntryType.other => _start.add(_timerTime),
+        EntryType.pump ||
+        EntryType.routine ||
+        EntryType.other ||
+        EntryType.medicine =>
+          _start.add(_timerTime),
         _ => _start,
       },
       leftDuration: _isBreast ? _left : Duration.zero,
@@ -628,9 +637,9 @@ class _EntrySheetState extends State<EntrySheet> {
                       : DiaperKind.dirty)
           : null,
       rash: _type == EntryType.diaper && _rash,
-      title: _type == EntryType.routine || _type == EntryType.other ? _finalTitle : '',
-      value: _type == EntryType.other ? _valueText.text.trim().replaceAll(',', '.') : '',
-      unit: _type == EntryType.other ? (preset?.unit ?? _unitText.text.trim()) : '',
+      title: _type == EntryType.routine || _hasValue ? _finalTitle : '',
+      value: _hasValue ? _valueText.text.trim().replaceAll(',', '.') : '',
+      unit: _hasValue ? (preset?.unit ?? _unitText.text.trim()) : '',
       notes: _notes.text.trim(),
     );
     setState(() => _saving = true);
@@ -663,8 +672,12 @@ class _EntrySheetState extends State<EntrySheet> {
         EntryType.pump => 'Pumping',
         EntryType.diaper => 'Diaper',
         EntryType.routine => 'Routine',
+        EntryType.medicine => 'Medicine and vaccines',
         EntryType.other => 'Other',
       };
+
+  /// Kinds logged as a name with a value ("Vaccine", "BCG").
+  bool get _hasValue => _type == EntryType.other || _type == EntryType.medicine;
 
   @override
   Widget build(BuildContext context) {
@@ -736,7 +749,8 @@ class _EntrySheetState extends State<EntrySheet> {
                         EntryType.pump => _pumpFields(),
                         EntryType.diaper => _diaperFields(),
                         EntryType.routine => _routineFields(),
-                        EntryType.other => _otherFields(),
+                        EntryType.other => _otherFields(otherPresets, 'e.g. Doctor visit'),
+                        EntryType.medicine => _otherFields(medicinePresets, 'e.g. Eye drops'),
                       },
                       _NotesRow(controller: _notes, onChanged: () => setState(() {})),
                       if (_isEditing)
@@ -1069,14 +1083,14 @@ class _EntrySheetState extends State<EntrySheet> {
     ];
   }
 
-  List<Widget> _otherFields() {
+  List<Widget> _otherFields(List<OtherPreset> presets, String hint) {
     final preset = _preset;
     final chosen = preset != null || _customTitle;
     return [
       _ChoiceGrid(
         label: 'What are you logging?',
         children: [
-          for (final p in otherPresets)
+          for (final p in presets)
             _Pill(
               label: p.name,
               icon: p.icon,
@@ -1104,7 +1118,7 @@ class _EntrySheetState extends State<EntrySheet> {
         _TextRow(
           label: 'What',
           controller: _titleText,
-          hint: 'e.g. Doctor visit',
+          hint: hint,
           autofocus: !_isEditing,
           onChanged: () => setState(() => _error = null),
         ),

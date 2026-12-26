@@ -8,7 +8,7 @@ void main() {
   DateTime day(int ago, [int h = 9]) => DateTime(2026, 10, 17 - ago, h);
   Entry other(String id, int ago, String title, String value, [String unit = '']) => Entry(
         id: id,
-        type: EntryType.other,
+        type: const {'Vaccine', 'Medicine'}.contains(title) ? EntryType.medicine : EntryType.other,
         start: day(ago),
         end: day(ago),
         title: title,
@@ -123,5 +123,26 @@ void main() {
     final text = p.toText();
     expect(text, contains('RECENT VISITS'));
     expect(text, contains('12 Oct 2026: Cold (Dr Patel)\n  Saline drops.\n  Come back if fever.'));
+  });
+
+  test('medicine and vaccines logged under Other move to their own kind', () {
+    final old = Entry(
+      id: 'x',
+      type: EntryType.other,
+      start: DateTime(2026, 10, 1),
+      end: DateTime(2026, 10, 1),
+      title: 'Vaccine',
+      value: 'BCG',
+    );
+    expect(Entry.fromJson(old.toJson()).type, EntryType.medicine);
+    final weight = Entry(
+      id: 'w',
+      type: EntryType.other,
+      start: DateTime(2026, 10, 1),
+      end: DateTime(2026, 10, 1),
+      title: 'Weight',
+      value: '4',
+    );
+    expect(Entry.fromJson(weight.toJson()).type, EntryType.other);
   });
 }

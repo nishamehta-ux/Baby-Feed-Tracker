@@ -480,7 +480,7 @@ void main() {
     final store = await _startApp(tester);
     final t = DateTime.now().subtract(const Duration(days: 2));
     await store.upsert(
-        Entry(id: 'v', type: EntryType.other, start: t, end: t, title: 'Vaccine', value: 'BCG'));
+        Entry(id: 'v', type: EntryType.medicine, start: t, end: t, title: 'Vaccine', value: 'BCG'));
     await store.upsert(Entry(
         id: 'w',
         type: EntryType.other,
@@ -894,6 +894,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Wet'), findsOneWidget);
     expect(store.hiddenQuickActions, isEmpty);
+  });
+
+  testWidgets('quick add opens routine and medicine drawers', (tester) async {
+    await _startApp(tester);
+    final medicine = find.text('Dose or vaccine');
+    await tester.ensureVisible(medicine);
+    await tester.pumpAndSettle();
+    await tester.tap(medicine);
+    await tester.pumpAndSettle();
+    expect(find.text('Medicine and vaccines'), findsOneWidget);
+    expect(find.text('Vaccine'), findsOneWidget);
+    expect(find.text('Weight'), findsNothing);
   });
 
   testWidgets('trends cards can be closed and added back', (tester) async {

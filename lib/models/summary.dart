@@ -95,7 +95,7 @@ class Totals {
           if (e.diaper == DiaperKind.both) both++;
         case EntryType.routine:
           routines.add(e);
-        case EntryType.other:
+        case EntryType.other || EntryType.medicine:
           others.add(e);
       }
     }
@@ -189,7 +189,10 @@ String formatClock(Duration d) {
 /// The name to show for [e] in lists: its routine or what was logged, for
 /// those kinds, else the kind of entry.
 String entryTitle(Entry e) => switch (e.type) {
-      EntryType.routine || EntryType.other => e.title.isEmpty ? e.type.label : e.title,
+      EntryType.routine ||
+      EntryType.other ||
+      EntryType.medicine =>
+        e.title.isEmpty ? e.type.label : e.title,
       _ => e.type.label,
     };
 
@@ -212,10 +215,10 @@ String entryDetail(Entry e) {
       ].join(' · ');
     case EntryType.diaper:
       return [e.diaper?.label ?? '', if (e.rash) 'rash'].where((s) => s.isNotEmpty).join(' · ');
-    case EntryType.routine || EntryType.other:
+    case EntryType.routine || EntryType.other || EntryType.medicine:
       // Routines and Other may be timed, e.g. a nap or a doctor visit.
       return [
-        if (e.type == EntryType.other && e.valueWithUnit.isNotEmpty) e.valueWithUnit,
+        if (e.type != EntryType.routine && e.valueWithUnit.isNotEmpty) e.valueWithUnit,
         if (e.duration > Duration.zero) formatDuration(e.duration),
       ].join(' · ');
   }

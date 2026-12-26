@@ -7,6 +7,7 @@ import '../models/entry.dart';
 import '../models/live_timer.dart';
 import '../models/summary.dart';
 import '../theme.dart';
+import '../screens/entry_sheet.dart';
 import 'common.dart';
 
 /// The side to start on: the other one from where the last feed ended.
@@ -106,6 +107,26 @@ class QuickActions extends StatelessWidget {
           title: 'Diaper',
           subtitle: 'Dirty',
           onTap: () => _log((now) => plain(now, EntryType.diaper, diaper: DiaperKind.dirty)),
+        )
+      ),
+      (
+        used((e) => e.type == EntryType.routine),
+        _Tile(
+          id: 'routine',
+          type: EntryType.routine,
+          title: 'Routine',
+          subtitle: 'Sleep, bath…',
+          onTap: () => showEntrySheet(context, store, type: EntryType.routine),
+        )
+      ),
+      (
+        used((e) => e.type == EntryType.medicine),
+        _Tile(
+          id: 'medicine',
+          type: EntryType.medicine,
+          title: 'Medicine',
+          subtitle: 'Dose or vaccine',
+          onTap: () => showEntrySheet(context, store, type: EntryType.medicine),
         )
       ),
     ];

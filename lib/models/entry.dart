@@ -6,6 +6,7 @@ enum EntryType {
   pump('Pumping', 'Pumping'),
   diaper('Diaper', 'Diaper'),
   routine('Routine', 'Routine'),
+  medicine('Medicine and vaccines', 'Medicine'),
   other('Other', 'Other');
 
   const EntryType(this.label, this.shortLabel);
@@ -15,6 +16,16 @@ enum EntryType {
 
   bool get isFeeding => this == breast || this == bottle || this == breastMilk;
   bool get isBottle => this == bottle || this == breastMilk;
+}
+
+/// The stored type. Medicine and vaccines used to be logged under Other, so
+/// those entries now read as [EntryType.medicine].
+EntryType _typeFrom(Map<String, dynamic> json) {
+  final type = EntryType.values.byName(json['type'] as String);
+  if (type == EntryType.other && const {'Medicine', 'Vaccine'}.contains(json['title'])) {
+    return EntryType.medicine;
+  }
+  return type;
 }
 
 enum BreastSide { left, right }
@@ -78,7 +89,8 @@ class Entry {
   final DiaperKind? diaper;
   final bool rash;
 
-  /// Routine: its name ("Bath"). Other: what was logged ("Weight", "Vaccine").
+  /// Routine: its name ("Bath"). Medicine: "Medicine" or "Vaccine". Other:
+  /// what was logged ("Weight").
   final String title;
 
   /// Other: the reading or detail ("3.9", "DTaP") and its unit ("kg").
@@ -149,7 +161,7 @@ class Entry {
   /// default to empty.
   factory Entry.fromJson(Map<String, dynamic> json) => Entry(
         id: json['id'] as String,
-        type: EntryType.values.byName(json['type'] as String),
+        type: _typeFrom(json),
         start: DateTime.parse(json['start'] as String),
         end: DateTime.parse(json['end'] as String),
         leftDuration: Duration(milliseconds: json['leftMs'] as int? ?? 0),

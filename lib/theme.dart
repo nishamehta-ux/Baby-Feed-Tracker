@@ -62,6 +62,7 @@ class AppColors {
         EntryType.pump => Style.entryPump,
         EntryType.diaper => Style.entryDiaper,
         EntryType.routine => Style.entryRoutine,
+        EntryType.medicine => Style.entryMedicine,
         EntryType.other => surface,
       };
 
@@ -84,6 +85,7 @@ class AppColors {
         EntryType.pump => Style.linePump,
         EntryType.diaper => Style.lineDiaper,
         EntryType.routine => Style.lineRoutine,
+        EntryType.medicine => Style.lineMedicine,
         EntryType.other => muted,
       };
 }

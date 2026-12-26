@@ -91,7 +91,7 @@ class Passport {
       });
 
     final vaccines = entries
-        .where((e) => e.type == EntryType.other && e.title == 'Vaccine')
+        .where((e) => e.type == EntryType.medicine && e.title == 'Vaccine')
         .toList()
       ..sort((a, b) => b.start.compareTo(a.start));
 
@@ -100,7 +100,7 @@ class Passport {
     final groups = <String, List<Entry>>{};
     for (final e in entries) {
       final String name;
-      if (e.type == EntryType.other && e.title == 'Medicine') {
+      if (e.type == EntryType.medicine && e.title == 'Medicine') {
         name = e.value.trim().isEmpty ? 'Medicine' : e.value.trim();
       } else if (e.type == EntryType.routine && e.title == 'Vitamin or probiotic') {
         name = e.notes.trim().isEmpty ? 'Vitamin or probiotic' : e.notes.trim();
