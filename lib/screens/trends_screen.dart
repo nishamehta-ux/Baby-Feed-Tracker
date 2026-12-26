@@ -806,10 +806,10 @@ Future<void> _showDaySheet(
               onOpenDay(day);
             },
             style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
+              minimumSize: const Size.fromHeight(Style.buttonHeightCompact),
               shape: const StadiumBorder(),
               foregroundColor: AppColors.ink,
-              side: BorderSide(color: AppColors.divider, width: 1.5),
+              side: BorderSide(color: AppColors.divider, width: Style.buttonBorder),
             ),
             child: const Text('Open on Today to edit'),
           ),

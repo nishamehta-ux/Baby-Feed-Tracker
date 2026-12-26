@@ -20,8 +20,7 @@ class Style {
   // ---------------------------------------------- Primary and secondary --
 
   /// The main action on a screen: the main button, "Add an entry". Always a
-  /// fill with [onPrimary] on it. It is nearly black, so dark screens use
-  /// [secondary] for the main action instead, with [primary] text on it.
+  /// fill with [onPrimary] on it.
   static const primary = Color(0xFF1D1128);
   static const onPrimary = Color(0xFFFFFFFF);
 
@@ -31,12 +30,10 @@ class Style {
   static const onSecondary = Color(0xFFFFFFFF);
 
   /// Purple as thin text, lines and small icons ("Skip", "Log in", calendar
-  /// dots): [textLight] on light screens, [textDark] on dark ones, so it stays
-  /// readable on either.
+  /// dots).
   static const textLight = primary;
-  static const textDark = secondary;
 
-  // --------------------------------------------------------------- Light --
+  // ------------------------------------------------------------ Neutrals --
 
   static const lightGround = Color(0xFFF4F4F1); // the page
   static const lightSurface = Color(0xFFFFFFFF); // cards and sheets
@@ -45,40 +42,25 @@ class Style {
   static const lightMuted = Color(0xFF5E5D5D); // secondary text
   static const lightLine = Color(0xFFE4E4E0); // dividers
 
-  // ---------------------------------------------------------------- Dark --
-
-  static const darkGround = Color(0xFF0E0E0E);
-  static const darkSurface = Color(0xFF1B1B1A);
-  static const darkSoft = Color(0xFF2A2A28);
-  static const darkInk = Color(0xFFF2F2EE);
-  static const darkMuted = Color(0xFFA6A5A2);
-  static const darkLine = Color(0xFF2E2E2C);
-
   static const danger = Color(0xFFA33A2E);
-  static const dangerDark = Color(0xFFE58B7F);
 
   // ------------------------------------------------- Page background --
   //
   // Behind every page: three soft colour blobs (top left, middle, bottom
-  // right) over a plain base. Light mode mixes each blob toward white by
-  // [gradientWhite] and shows it at [gradientLight] strength; dark mode shows
-  // the blobs as they are at [gradientDark] strength.
+  // right) over a plain base. Each blob is mixed toward white by
+  // [gradientWhite] and shown at [gradientLight] strength.
 
   static const gradientTopLeft = Color(0xFF4FC9E3); // cyan
   static const gradientMiddle = Color(0xFF4A7BE0); // blue
   static const gradientBottomRight = Color(0xFF7B3FE4); // violet
   static const gradientLightBase = Color(0xFFE9E9EC);
-  static const gradientDarkBase = Color(0xFF0E0E0E);
   static const gradientWhite = 0.55; // 0 = as is, 1 = white
   static const gradientLight = 0.2; // 0 = none, 1 = full colour
-  static const gradientDark = 0.05;
 
   // -------------------------------------------------------- Icon pastels --
   //
   // Soft fills behind entry icons, one per kind of entry. They only ever sit
   // behind icons, so the purples stay the colours that ask for a tap.
-  // Dark mode blends each into [darkSurface] by [pastelInDark], so they stay
-  // soft at night.
 
   static const pastelFeed = Color(0xFFF2E1F7); // breastfeeding, baby photo
   static const pastelBottle = Color(0xFFFFF2BF); // bottle, breast milk
@@ -88,12 +70,8 @@ class Style {
   static const pastelGrowth = Color(0xFFFBE2D5);
   static const pastelWelcome = Color(0xFFE8FF8A); // the welcome screen circle
 
-  /// How much of each pastel shows in dark mode (0 to 1).
-  static const pastelInDark = 0.3;
-
-  /// Deeper steps of the pastels for thin lines and small icons on light
-  /// screens, such as chart lines (each at least 4.5:1 on white). Dark mode
-  /// uses the pastel itself.
+  /// Deeper steps of the pastels for thin lines and small icons, such as
+  /// chart lines (each at least 4.5:1 on white).
   static const lineFeed = Color(0xFF7E4A92);
   static const lineBottle = Color(0xFF7A6400);
   static const linePump = Color(0xFF2F5F8F);
@@ -105,6 +83,16 @@ class Style {
   static const radiusCard = 28.0;
   static const radiusTile = 20.0;
   static const radiusField = 14.0;
+
+  // ------------------------------------------------------------- Buttons --
+  //
+  // Every button is a pill. Main actions (Save, Continue, Create account) use
+  // [buttonHeight]; buttons inside a card use [buttonHeightCompact].
+  // Outlined buttons have a [buttonBorder]-wide grey edge.
+
+  static const buttonHeight = 52.0;
+  static const buttonHeightCompact = 48.0;
+  static const buttonBorder = 1.5;
 
   // --------------------------------------------------------- Text sizes --
 

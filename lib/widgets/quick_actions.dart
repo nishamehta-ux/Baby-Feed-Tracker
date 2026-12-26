@@ -363,10 +363,8 @@ class _LiveTimerCardState extends State<LiveTimerCard> {
                   child: FilledButton(
                     onPressed: live.notStarted ? null : widget.onFinish,
                     style: FilledButton.styleFrom(
-                      minimumSize: const Size.fromHeight(50),
+                      minimumSize: const Size.fromHeight(Style.buttonHeightCompact),
                       shape: const StadiumBorder(),
-                      textStyle:
-                          const TextStyle(fontSize: AppText.subtitle, fontWeight: FontWeight.w700),
                     ),
                     child: const Text('Finish'),
                   ),

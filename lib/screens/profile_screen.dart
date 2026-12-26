@@ -13,7 +13,7 @@ import 'onboarding_screen.dart';
 import 'passport_screen.dart';
 
 /// The third tab: the baby's profile (photo, name, birth date), the app's
-/// appearance, and signing in and out.
+/// and signing in and out.
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key, required this.store});
 
@@ -41,22 +41,6 @@ class ProfileScreen extends StatelessWidget {
                 const SectionLabel('Family'),
                 const SizedBox(height: 10),
                 FamilyCard(store: store),
-                const SizedBox(height: 28),
-                const SectionLabel('Appearance'),
-                const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: SegmentedButton<Appearance>(
-                    showSelectedIcon: false,
-                    style: SegmentedButton.styleFrom(backgroundColor: AppColors.surface),
-                    segments: [
-                      for (final a in Appearance.values)
-                        ButtonSegment(value: a, label: Text(a.label)),
-                    ],
-                    selected: {store.appearance},
-                    onSelectionChanged: (v) => store.setAppearance(v.first),
-                  ),
-                ),
                 const SizedBox(height: 28),
                 const SectionLabel('Account'),
                 const SizedBox(height: 10),
@@ -299,7 +283,7 @@ class _AccountCard extends StatelessWidget {
             FilledButton(
               onPressed: () => _signIn(context),
               style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
+                minimumSize: const Size.fromHeight(Style.buttonHeightCompact),
                 shape: const StadiumBorder(),
               ),
               child: const Text('Sign in'),
@@ -347,10 +331,10 @@ class _AccountCard extends StatelessWidget {
             icon: const Icon(Icons.logout_rounded, size: 20),
             label: const Text('Log out'),
             style: OutlinedButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
+              minimumSize: const Size.fromHeight(Style.buttonHeightCompact),
               shape: const StadiumBorder(),
               foregroundColor: AppColors.danger,
-              side: BorderSide(color: AppColors.divider, width: 1.5),
+              side: BorderSide(color: AppColors.divider, width: Style.buttonBorder),
             ),
           ),
         ],
@@ -398,7 +382,7 @@ class _SignInSheetState extends State<_SignInSheet> {
             FilledButton(
               onPressed: _submit,
               style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(48),
+                minimumSize: const Size.fromHeight(Style.buttonHeightCompact),
                 shape: const StadiumBorder(),
               ),
               child: Text(_creating ? 'Create account' : 'Log in'),

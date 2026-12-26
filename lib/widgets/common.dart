@@ -282,7 +282,7 @@ class NudgeCard extends StatelessWidget {
           FilledButton(
             onPressed: onAction,
             style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
+              minimumSize: const Size.fromHeight(Style.buttonHeightCompact),
               shape: const StadiumBorder(),
             ),
             child: Text(action),

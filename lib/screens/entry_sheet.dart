@@ -453,7 +453,7 @@ class _EntrySheetState extends State<EntrySheet> {
                     height: 200,
                     child: CupertinoTheme(
                       data: CupertinoThemeData(
-                        brightness: AppColors.dark ? Brightness.dark : Brightness.light,
+                        brightness: Brightness.light,
                         textTheme: CupertinoTextThemeData(
                           dateTimePickerTextStyle: TextStyle(
                             fontFamily: Style.font,
@@ -891,7 +891,7 @@ class _EntrySheetState extends State<EntrySheet> {
                 }),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: AppColors.ink,
-                  side: BorderSide(color: AppColors.ink),
+                  side: BorderSide(color: AppColors.divider, width: Style.buttonBorder),
                 ),
                 child: const Text('Yes'),
               ),
@@ -1391,7 +1391,7 @@ class _TimerBlock extends StatelessWidget {
                 icon: const Icon(Icons.pause_rounded),
                 label: Text(action),
                 style: FilledButton.styleFrom(
-                  minimumSize: const Size(120, 48),
+                  minimumSize: const Size(120, Style.buttonHeightCompact),
                   shape: const StadiumBorder(),
                   // Running is a state, not the drawer's main action (Save).
                   backgroundColor: AppColors.selected,
@@ -1401,11 +1401,11 @@ class _TimerBlock extends StatelessWidget {
             : OutlinedButton(
                 onPressed: onToggle,
                 style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(120, 48),
+                  minimumSize: const Size(120, Style.buttonHeightCompact),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   shape: const StadiumBorder(),
                   foregroundColor: AppColors.ink,
-                  side: BorderSide(color: AppColors.ink, width: 1.5),
+                  side: BorderSide(color: AppColors.divider, width: Style.buttonBorder),
                   textStyle: const TextStyle(
                       fontFamily: Style.font,
                       fontSize: AppText.subtitle,
@@ -1668,7 +1668,7 @@ class _PrimaryButton extends StatelessWidget {
       child: FilledButton(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(52),
+          minimumSize: const Size.fromHeight(Style.buttonHeight),
           shape: const StadiumBorder(),
         ),
         child: Text(label),

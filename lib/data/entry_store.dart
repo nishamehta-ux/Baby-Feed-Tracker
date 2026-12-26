@@ -10,17 +10,6 @@ import '../models/entry.dart';
 import '../models/family.dart';
 import '../models/live_timer.dart';
 
-/// Light or dark colours: following the phone's setting, or fixed.
-enum Appearance {
-  system('Match phone'),
-  light('Light'),
-  dark('Dark');
-
-  const Appearance(this.label);
-
-  final String label;
-}
-
 /// Holds every logged entry in memory and persists it locally.
 class EntryStore extends ChangeNotifier {
   // The key predates non-feeding entries; kept so existing data still loads.
@@ -29,7 +18,6 @@ class EntryStore extends ChangeNotifier {
   static const _onboardedKey = 'onboarded';
   static const _credentialsKey = 'credentials';
   static const _liveKey = 'live_timer';
-  static const _appearanceKey = 'appearance';
   static const _birthDateKey = 'baby_birth_date';
   static const _photoKey = 'baby_photo';
   static const _accountKey = 'account';
@@ -44,7 +32,6 @@ class EntryStore extends ChangeNotifier {
   String _babyName = 'My baby';
   bool _onboarded = false;
   LiveTimer? _live;
-  Appearance _appearance = Appearance.system;
   DateTime? _birthDate;
   Uint8List? _photo;
   Account? _account;
@@ -59,7 +46,6 @@ class EntryStore extends ChangeNotifier {
 
   /// Whether the first-time welcome has been seen (or skipped).
   bool get onboarded => _onboarded;
-  Appearance get appearance => _appearance;
 
   /// The baby's date of birth, if set.
   DateTime? get birthDate => _birthDate;
@@ -132,8 +118,6 @@ class EntryStore extends ChangeNotifier {
     _onboarded =
         _prefs!.getBool(_onboardedKey) ?? (raw != null || _prefs!.containsKey(_babyNameKey));
     _babyName = _prefs!.getString(_babyNameKey) ?? _babyName;
-    _appearance =
-        Appearance.values.asNameMap()[_prefs!.getString(_appearanceKey)] ?? Appearance.system;
     final birth = _prefs!.getString(_birthDateKey);
     _birthDate = birth == null ? null : DateTime.tryParse(birth);
     final photo = _prefs!.getString(_photoKey);
@@ -215,12 +199,6 @@ class EntryStore extends ChangeNotifier {
     _onboarded = true;
     notifyListeners();
     await _prefs?.setBool(_onboardedKey, true);
-  }
-
-  Future<void> setAppearance(Appearance appearance) async {
-    _appearance = appearance;
-    notifyListeners();
-    await _prefs?.setString(_appearanceKey, appearance.name);
   }
 
   Future<void> setBirthDate(DateTime? date) async {

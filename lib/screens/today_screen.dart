@@ -534,7 +534,7 @@ class _AddBabyDetails extends StatelessWidget {
               onPressed: () => Navigator.of(context)
                   .push(MaterialPageRoute<void>(builder: (_) => BabyDetailsScreen(store: store))),
               style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(44),
+                minimumSize: const Size.fromHeight(Style.buttonHeightCompact),
                 shape: const StadiumBorder(),
               ),
               child: const Text('Add details'),

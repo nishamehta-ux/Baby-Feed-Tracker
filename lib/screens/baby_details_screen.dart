@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../data/entry_store.dart';
+import '../style.dart';
 import 'onboarding_screen.dart';
 
 /// Asks for the baby's name and date of birth when the welcome was left
@@ -53,7 +54,7 @@ class _BabyDetailsScreenState extends State<BabyDetailsScreen> {
               child: FilledButton(
                 onPressed: _save,
                 style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
+                  minimumSize: const Size.fromHeight(Style.buttonHeight),
                   shape: const StadiumBorder(),
                 ),
                 child: const Text('Save'),

@@ -205,7 +205,7 @@ class _PassportScreenState extends State<PassportScreen> {
                             icon: const Icon(Icons.ios_share_rounded),
                             label: const Text('Share with doctor'),
                             style: FilledButton.styleFrom(
-                              minimumSize: const Size.fromHeight(52),
+                              minimumSize: const Size.fromHeight(Style.buttonHeight),
                               shape: const StadiumBorder(),
                             ),
                           ),
@@ -217,10 +217,10 @@ class _PassportScreenState extends State<PassportScreen> {
                         icon: const Icon(Icons.copy_rounded, size: 20),
                         label: const Text('Copy'),
                         style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(0, 52),
+                          minimumSize: const Size(0, Style.buttonHeight),
                           shape: const StadiumBorder(),
                           foregroundColor: AppColors.ink,
-                          side: BorderSide(color: AppColors.divider, width: 1.5),
+                          side: BorderSide(color: AppColors.divider, width: Style.buttonBorder),
                         ),
                       ),
                     ],

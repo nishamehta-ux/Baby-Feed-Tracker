@@ -674,7 +674,7 @@ class _AppointmentSheetState extends State<_AppointmentSheet> {
                   height: 200,
                   child: CupertinoTheme(
                     data: CupertinoThemeData(
-                      brightness: AppColors.dark ? Brightness.dark : Brightness.light,
+                      brightness: Brightness.light,
                       textTheme: CupertinoTextThemeData(
                         dateTimePickerTextStyle: TextStyle(
                           fontFamily: Style.font,
@@ -970,7 +970,7 @@ class _BottomButton extends StatelessWidget {
       child: FilledButton(
         onPressed: onPressed,
         style: FilledButton.styleFrom(
-          minimumSize: const Size.fromHeight(52),
+          minimumSize: const Size.fromHeight(Style.buttonHeight),
           shape: const StadiumBorder(),
         ),
         child: Text(label),

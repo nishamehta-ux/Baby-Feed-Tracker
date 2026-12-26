@@ -40,28 +40,12 @@ class _BabyFeedTrackerAppState extends State<BabyFeedTrackerApp> with WidgetsBin
     super.dispose();
   }
 
-  /// The phone switched between light and dark.
-  @override
-  void didChangePlatformBrightness() => setState(() {});
-
-  bool get _isDark => switch (widget.store.appearance) {
-        Appearance.light => false,
-        Appearance.dark => true,
-        Appearance.system =>
-          WidgetsBinding.instance.platformDispatcher.platformBrightness == Brightness.dark,
-      };
-
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: widget.store,
       builder: (context, _) {
-        final dark = _isDark;
-        AppColors.dark = dark;
         return MaterialApp(
-          // Widgets read the palette as they build, so a switch between light
-          // and dark rebuilds the whole app.
-          key: ValueKey(dark),
           title: 'Oh baby baby!',
           debugShowCheckedModeBanner: false,
           theme: buildTheme(),

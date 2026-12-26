@@ -152,7 +152,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               child: FilledButton(
                 onPressed: _next,
                 style: FilledButton.styleFrom(
-                  minimumSize: const Size.fromHeight(56),
+                  minimumSize: const Size.fromHeight(Style.buttonHeight),
                   shape: const StadiumBorder(),
                 ),
                 child: Text(_cta),

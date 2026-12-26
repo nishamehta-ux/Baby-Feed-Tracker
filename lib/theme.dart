@@ -6,41 +6,28 @@ import 'style.dart';
 export 'style.dart';
 
 /// Colour roles for the app. The values live in style.dart; this class
-/// only picks the light or dark one and gives each a job:
+/// gives each one a job:
 /// - a calm neutral base: [background] with [surface] cards and [ink] text;
 /// - [primary] purple for the main action, with [onPrimary] on it;
 /// - [selected], the lighter secondary purple, for anything chosen or running;
 /// - one soft pastel per kind of entry, only ever behind icons.
-///
-/// [dark] picks between the light and dark values. The app sets it before
-/// building the theme and rebuilds everything when it changes, so widgets
-/// simply read the roles.
 class AppColors {
-  /// Whether the dark palette is in use.
-  static bool dark = false;
-
-  static Color _pick(Color light, Color darkValue) => dark ? darkValue : light;
-
-  /// A pastel as it shows in dark mode: blended into the dark card colour.
-  static Color _soft(Color pastel) =>
-      dark ? Color.lerp(Style.darkSurface, pastel, Style.pastelInDark)! : pastel;
-
   /// Logo colours (the mark's face and features), kept as drawn.
   static const taupe = Color(0xFFEDDCD2);
   static const slate = Color(0xFF263241);
 
-  static Color get primary => _pick(Style.primary, Style.secondary);
-  static Color get onPrimary => _pick(Style.onPrimary, Style.primary);
+  static Color get primary => Style.primary;
+  static Color get onPrimary => Style.onPrimary;
 
   /// Purple as text, thin lines and small icons on the page or a card.
-  static Color get accentText => _pick(Style.textLight, Style.textDark);
+  static Color get accentText => Style.textLight;
 
-  static Color get ink => _pick(Style.lightInk, Style.darkInk);
-  static Color get muted => _pick(Style.lightMuted, Style.darkMuted);
-  static Color get background => _pick(Style.lightGround, Style.darkGround);
+  static Color get ink => Style.lightInk;
+  static Color get muted => Style.lightMuted;
+  static Color get background => Style.lightGround;
 
   /// The plain colour under the page gradient.
-  static Color get pageBase => _pick(Style.gradientLightBase, Style.gradientDarkBase);
+  static Color get pageBase => Style.gradientLightBase;
 
   /// The three page-gradient blobs, as they show in this mode.
   static List<Color> get pageBlobs => [
@@ -48,23 +35,23 @@ class AppColors {
         Style.gradientMiddle,
         Style.gradientBottomRight,
       ].map((c) {
-        final tint = dark ? c : Color.lerp(c, Colors.white, Style.gradientWhite)!;
-        return tint.withValues(alpha: dark ? Style.gradientDark : Style.gradientLight);
+        final tint = Color.lerp(c, Colors.white, Style.gradientWhite)!;
+        return tint.withValues(alpha: Style.gradientLight);
       }).toList();
 
   /// Cards and sheets.
-  static Color get surface => _pick(Style.lightSurface, Style.darkSurface);
+  static Color get surface => Style.lightSurface;
 
   /// The top of each tab: the page itself, so nothing heavy sits behind the
   /// title.
   static Color get header => Colors.transparent;
 
   /// Inset fills inside cards (chips, idle tiles, steppers).
-  static Color get field => _pick(Style.lightSoft, Style.darkSoft);
-  static Color get softBorder => _pick(Style.lightLine, Style.darkLine);
+  static Color get field => Style.lightSoft;
+  static Color get softBorder => Style.lightLine;
   static Color get tag => field;
-  static Color get divider => _pick(Style.lightLine, Style.darkLine);
-  static Color get danger => _pick(Style.danger, Style.dangerDark);
+  static Color get divider => Style.lightLine;
+  static Color get danger => Style.danger;
 
   /// Selected and running states (segments, pills, a timed side): the
   /// secondary purple, so one colour means "this one".
@@ -72,22 +59,22 @@ class AppColors {
   static Color get onSelected => Style.onSecondary;
 
   /// The circle behind the mark on the welcome screen.
-  static Color get hero => _soft(Style.pastelWelcome);
+  static Color get hero => Style.pastelWelcome;
 
   /// The circle behind the baby's mark when there is no photo.
-  static Color get babyCircle => _soft(Style.pastelFeed);
+  static Color get babyCircle => Style.pastelFeed;
 
   /// The circle behind the health passport icon.
-  static Color get health => _soft(Style.pastelPump);
+  static Color get health => Style.pastelPump;
 
   /// The pastel behind each kind of entry's icon, and its drawer header.
   /// Other is the card colour with an outline.
   static Color forType(EntryType type) => switch (type) {
-        EntryType.breast => _soft(Style.pastelFeed),
-        EntryType.bottle || EntryType.breastMilk => _soft(Style.pastelBottle),
-        EntryType.pump => _soft(Style.pastelPump),
-        EntryType.diaper => _soft(Style.pastelDiaper),
-        EntryType.routine => _soft(Style.pastelSleep),
+        EntryType.breast => Style.pastelFeed,
+        EntryType.bottle || EntryType.breastMilk => Style.pastelBottle,
+        EntryType.pump => Style.pastelPump,
+        EntryType.diaper => Style.pastelDiaper,
+        EntryType.routine => Style.pastelSleep,
         EntryType.other => surface,
       };
 
@@ -103,14 +90,14 @@ class AppColors {
   /// Text and icons placed on a [forType] fill: thin ink lines.
   static Color onType(EntryType type) => ink;
 
-  /// Deeper (light mode) or the pastel itself (dark mode) for thin lines and
+  /// Deeper steps of the pastels for thin lines and
   /// small icons, which the soft fills are too pale for.
   static Color lineForType(EntryType type) => switch (type) {
-        EntryType.breast => _pick(Style.lineFeed, Style.pastelFeed),
-        EntryType.bottle || EntryType.breastMilk => _pick(Style.lineBottle, Style.pastelBottle),
-        EntryType.pump => _pick(Style.linePump, Style.pastelPump),
-        EntryType.diaper => _pick(Style.lineDiaper, Style.pastelDiaper),
-        EntryType.routine => _pick(Style.lineSleep, Style.pastelSleep),
+        EntryType.breast => Style.lineFeed,
+        EntryType.bottle || EntryType.breastMilk => Style.lineBottle,
+        EntryType.pump => Style.linePump,
+        EntryType.diaper => Style.lineDiaper,
+        EntryType.routine => Style.lineSleep,
         EntryType.other => muted,
       };
 }
@@ -124,19 +111,17 @@ class AppRadius {
 }
 
 /// A light lift for cards and tiles in light mode, so white surfaces separate
-/// from the page; dark mode relies on the lighter card colour instead.
-List<BoxShadow> get cardShadow => AppColors.dark
-    ? const []
-    : const [
-        BoxShadow(color: Color(0x0A111111), blurRadius: 2, offset: Offset(0, 1)),
-        BoxShadow(color: Color(0x08111111), blurRadius: 12, offset: Offset(0, 4)),
-      ];
+/// from the page.
+List<BoxShadow> get cardShadow => const [
+      BoxShadow(color: Color(0x0A111111), blurRadius: 2, offset: Offset(0, 1)),
+      BoxShadow(color: Color(0x08111111), blurRadius: 12, offset: Offset(0, 4)),
+    ];
 
 /// Stronger shadow for the one card on a screen that should stand out (the
 /// live timer).
 List<BoxShadow> get raisedShadow => [
       BoxShadow(
-        color: AppColors.dark ? const Color(0x66000000) : const Color(0x1A111111),
+        color: const Color(0x1A111111),
         blurRadius: 24,
         offset: const Offset(0, 8),
       ),
@@ -171,14 +156,14 @@ class AppText {
 }
 
 ThemeData buildTheme() {
-  final brightness = AppColors.dark ? Brightness.dark : Brightness.light;
+  const brightness = Brightness.light;
   // Every role the Material widgets read is set from the palette, so no
   // generated colour (such as the default lilac) shows anywhere.
   final scheme = ColorScheme.fromSeed(seedColor: Style.primary, brightness: brightness).copyWith(
     // Material's own text, lines and pickers use the purple that reads on
     // this background; the app's filled buttons use the primary itself.
     primary: AppColors.accentText,
-    onPrimary: AppColors.dark ? const Color(0xFF111111) : Colors.white,
+    onPrimary: Colors.white,
     primaryContainer: AppColors.selected,
     onPrimaryContainer: Style.onSecondary,
     secondary: AppColors.selected,
@@ -230,10 +215,13 @@ ThemeData buildTheme() {
       style: FilledButton.styleFrom(
         backgroundColor: AppColors.primary,
         foregroundColor: AppColors.onPrimary,
-        minimumSize: const Size.fromHeight(56),
+        minimumSize: const Size.fromHeight(Style.buttonHeight),
         shape: const StadiumBorder(),
-        textStyle:
-            const TextStyle(fontFamily: Style.font, fontSize: 17, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(
+          fontFamily: Style.font,
+          fontSize: AppText.subtitle,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
@@ -245,8 +233,13 @@ ThemeData buildTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.ink,
-        side: BorderSide(color: AppColors.divider, width: 1.5),
+        side: BorderSide(color: AppColors.divider, width: Style.buttonBorder),
         shape: const StadiumBorder(),
+        textStyle: const TextStyle(
+          fontFamily: Style.font,
+          fontSize: AppText.subtitle,
+          fontWeight: FontWeight.w700,
+        ),
       ),
     ),
     progressIndicatorTheme: ProgressIndicatorThemeData(color: AppColors.accentText),
@@ -260,7 +253,7 @@ ThemeData buildTheme() {
         selectedBackgroundColor: AppColors.selected,
         selectedForegroundColor: AppColors.onSelected,
         foregroundColor: AppColors.ink,
-        side: BorderSide(color: AppColors.divider, width: 1.5),
+        side: BorderSide(color: AppColors.divider, width: Style.buttonBorder),
         textStyle: const TextStyle(fontFamily: Style.font, fontWeight: FontWeight.w700),
       ),
     ),
@@ -274,7 +267,7 @@ ThemeData buildTheme() {
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: AppColors.ink,
-      actionTextColor: AppColors.dark ? Style.primary : Style.secondary,
+      actionTextColor: Style.secondary,
     ),
     dialogTheme: DialogThemeData(backgroundColor: AppColors.surface),
     bottomSheetTheme: BottomSheetThemeData(backgroundColor: AppColors.surface),

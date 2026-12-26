@@ -123,7 +123,7 @@ class FamilyCard extends StatelessWidget {
             icon: const Icon(Icons.person_add_alt_1_rounded, size: 20),
             label: const Text('Invite someone'),
             style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(48),
+              minimumSize: const Size.fromHeight(Style.buttonHeightCompact),
               shape: const StadiumBorder(),
             ),
           ),
@@ -386,7 +386,7 @@ class _InviteSheetState extends State<_InviteSheet> {
               icon: const Icon(Icons.link_rounded, size: 20),
               label: const Text('Create invite link'),
               style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(52),
+                minimumSize: const Size.fromHeight(Style.buttonHeight),
                 shape: const StadiumBorder(),
               ),
             ),
@@ -672,7 +672,7 @@ class _JoinSheetState extends State<_JoinSheet> {
           FilledButton(
             onPressed: _submit,
             style: FilledButton.styleFrom(
-              minimumSize: const Size.fromHeight(52),
+              minimumSize: const Size.fromHeight(Style.buttonHeight),
               shape: const StadiumBorder(),
             ),
             child: const Text('Join'),

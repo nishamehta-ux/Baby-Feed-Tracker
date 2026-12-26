@@ -5,7 +5,6 @@ import 'package:baby_feed_tracker/models/entry.dart';
 import 'package:baby_feed_tracker/models/family.dart';
 import 'package:baby_feed_tracker/screens/entry_sheet.dart';
 import 'package:baby_feed_tracker/screens/passport_screen.dart';
-import 'package:baby_feed_tracker/theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,7 +25,7 @@ Future<EntryStore> _startApp(WidgetTester tester) async {
 
 /// Opens the add drawer and picks a feeding type from it.
 Future<void> _openAdd(WidgetTester tester, String option) async {
-  await tester.tap(find.text('Add an entry'));
+  await tester.tap(find.byTooltip('Add an entry'));
   await tester.pumpAndSettle();
   await tester.tap(find.text(option).last);
   await tester.pumpAndSettle();
@@ -36,7 +35,7 @@ void main() {
   testWidgets('log bottles from the drawer and see them in the summary', (tester) async {
     final store = await _startApp(tester);
     expect(find.text('Start with the next feed'), findsOneWidget);
-    expect(find.widgetWithText(FloatingActionButton, 'Add an entry'), findsOneWidget);
+    expect(find.byTooltip('Add an entry'), findsOneWidget);
 
     // Formula, 30 ml.
     await _openAdd(tester, 'Bottle feeding');
@@ -314,28 +313,6 @@ void main() {
     await tester.tap(find.text('Open on Today to edit'));
     await tester.pumpAndSettle();
     expect(find.text('Timeline'), findsOneWidget);
-  });
-
-  testWidgets('profile switches appearance and remembers it', (tester) async {
-    final store = await _startApp(tester);
-    expect(AppColors.dark, isFalse);
-
-    await tester.tap(find.text('Profile'));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Dark'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Dark'));
-    await tester.pumpAndSettle();
-    expect(store.appearance, Appearance.dark);
-    expect(AppColors.dark, isTrue);
-
-    final reloaded = EntryStore();
-    await reloaded.load();
-    expect(reloaded.appearance, Appearance.dark);
-
-    await store.setAppearance(Appearance.system);
-    await tester.pumpAndSettle();
-    expect(AppColors.dark, isFalse);
   });
 
   testWidgets('sign in and log out from the profile tab', (tester) async {
@@ -827,7 +804,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.babyName, 'Anika');
     expect(store.hasBabyDetails, isTrue);
-    expect(find.text('Add an entry'), findsOneWidget);
+    expect(find.byTooltip('Add an entry'), findsOneWidget);
     expect(find.text('Add details'), findsNothing);
 
     // It doesn't come back, and Profile can show the introduction again.
@@ -947,6 +924,6 @@ void main() {
 
     expect(store.babyName, 'Anika');
     expect(find.text('Add details'), findsNothing);
-    expect(find.text('Add an entry'), findsOneWidget);
+    expect(find.byTooltip('Add an entry'), findsOneWidget);
   });
 }

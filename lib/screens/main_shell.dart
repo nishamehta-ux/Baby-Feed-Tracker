@@ -41,7 +41,7 @@ class _MainShellState extends State<MainShell> {
   Widget build(BuildContext context) {
     // Status bar icons that show on the page colour.
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: AppColors.dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark,
+      value: SystemUiOverlayStyle.dark,
       child: Scaffold(
         body: IndexedStack(
           index: _tab,
@@ -59,12 +59,14 @@ class _MainShellState extends State<MainShell> {
         ),
         // Adding an entry is the main action on Today.
         floatingActionButton: _tab == 0
-            ? FloatingActionButton.extended(
+            ? FloatingActionButton(
                 onPressed: () => showAddMenu(context, widget.store),
                 backgroundColor: AppColors.primary,
                 foregroundColor: AppColors.onPrimary,
-                icon: const Icon(Icons.add_rounded),
-                label: const Text('Add an entry'),
+                // Just the plus; screen readers and a long press say what it does.
+                tooltip: 'Add an entry',
+                shape: const CircleBorder(),
+                child: const Icon(Icons.add_rounded, size: 30),
               )
             : null,
         bottomNavigationBar: NavigationBar(
