@@ -75,7 +75,7 @@ void main() {
     await tester.tap(find.text('Trends'));
     await tester.pumpAndSettle();
     expect(find.text('Average per day'), findsNothing);
-    expect(find.textContaining('averages a day'), findsOneWidget);
+    expect(find.textContaining('averages a day'), findsNothing);
     final now = DateTime.now();
     final dayRow = find.byKey(ValueKey('day-${now.year}-${now.month}-${now.day}'));
     expect(find.descendant(of: dayRow, matching: find.text('60 ml')), findsOneWidget);
@@ -993,6 +993,25 @@ void main() {
     expect(find.text('Formula'), findsOneWidget);
     expect(store.hiddenAverages, isEmpty);
     expect(find.textContaining('Add a card'), findsNothing);
+  });
+
+  testWidgets('tapping an average card lists the days behind it', (tester) async {
+    final store = await _startApp(tester);
+    final today = DateTime.now();
+    for (var k = 1; k <= 2; k++) {
+      final d = DateTime(today.year, today.month, today.day - k, 10);
+      await store
+          .upsert(Entry(id: 'b$k', type: EntryType.bottle, start: d, end: d, amountMl: 60 * k));
+    }
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trends'));
+    await tester.pumpAndSettle();
+    expect(find.text('90 ml a day'), findsOneWidget);
+    await tester.tap(find.text('90 ml a day'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Each day behind the average of 90 ml a day'), findsOneWidget);
+    expect(find.text('60 ml'), findsWidgets);
+    expect(find.text('120 ml'), findsWidgets);
   });
 
   testWidgets('diapers can be added back after closing every trends card', (tester) async {

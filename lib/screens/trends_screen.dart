@@ -177,6 +177,32 @@ class _TrendsScreenState extends State<TrendsScreen> {
     final previous = history[history.length - 2];
 
     final routines = routineNames(widget.store.entries, until: end);
+
+    // The days behind the average on screen: the counted ones, oldest first.
+    final from = firstDay != null && firstDay.isAfter(start) ? firstDay : start;
+    final countedDays = [
+      for (var d = from; d.isBefore(end) && !d.isAfter(_today); d = d.add(const Duration(days: 1)))
+        if (!(isCurrent && elapsed > 1 && d == _today)) d,
+    ];
+    List<TrendPoint> perDay(double Function(DateTime day) value) =>
+        [for (final d in countedDays) TrendPoint(d, value(d))];
+    String dayLabel(TrendPoint p) => DateFormat('EEE d MMM').format(p.at);
+    Iterable<Entry> onDay(DateTime d) =>
+        entriesBetween(widget.store.entries, d, d.add(const Duration(days: 1)));
+    void openDays(String name, EntryType type, IconData? icon, String average,
+        double Function(DateTime day) value, String Function(double) format) {
+      showTrendSheet(
+        context,
+        title: name,
+        subtitle: 'Each day behind the average of $average',
+        type: type,
+        icon: icon,
+        points: perDay(value),
+        format: format,
+        rowLabel: dayLabel,
+      );
+    }
+
     _TrendTile row(
       EntryType type,
       String name,
@@ -184,34 +210,20 @@ class _TrendsScreenState extends State<TrendsScreen> {
       String Function(double) format, {
       IconData? icon,
     }) {
-      final points = [
-        for (var i = 0; i < history.length; i++)
-          if (!history[i].isEmpty) TrendPoint(starts[i], history[i].of(measure)),
-      ];
       return _TrendTile(
         type: type,
         icon: icon,
         name: name,
-        value: format(current.of(measure)),
+        value: '${format(current.of(measure))} a day',
         detail: previous.isEmpty
             ? 'Nothing logged in $_before'
             : _change(current.of(measure), previous.of(measure)),
         onClose: () => widget.store.setAverageHidden(name, true),
         trend: [for (final w in history) w.isEmpty ? null : w.of(measure)],
-        onTap: points.isEmpty
+        onTap: countedDays.isEmpty
             ? null
-            : () => showTrendSheet(
-                  context,
-                  title: name,
-                  subtitle: _isWeek
-                      ? 'Average per day, 7 days at a time, over the last $_span weeks'
-                      : 'Average per day for each of the last $_span months',
-                  type: type,
-                  icon: icon,
-                  points: points,
-                  format: format,
-                  rowLabel: (p) => _periodLabel(p.at),
-                ),
+            : () => openDays(name, type, icon, '${format(current.of(measure))} a day',
+                (d) => measure(Totals.of(onDay(d))), format),
       );
     }
 
@@ -229,35 +241,32 @@ class _TrendsScreenState extends State<TrendsScreen> {
         return total.inMinutes / history[i].days;
       }
 
-      String perDay(double v) => '${formatDuration(Duration(minutes: v.round()))} a day';
+      String perDayText(double v) => '${formatDuration(Duration(minutes: v.round()))} a day';
       final values = [for (var i = 0; i < starts.length; i++) minutesPerDay(i)];
       final first = values.indexWhere((v) => v > 0);
       return _TrendTile(
         type: EntryType.routine,
         icon: icon,
         name: name,
-        value: perDay(values.last),
+        value: perDayText(values.last),
         detail: values[values.length - 2] <= 0 && values.last <= 0
             ? 'Nothing logged in $_before'
             : _change(values.last, values[values.length - 2]),
         onClose: () => widget.store.setAverageHidden(name, true),
         trend: [for (var i = 0; i < values.length; i++) first < 0 || i < first ? null : values[i]],
-        onTap: first < 0
+        onTap: countedDays.isEmpty
             ? null
-            : () => showTrendSheet(
-                  context,
-                  title: name,
-                  subtitle: _isWeek
-                      ? 'Average time a day, 7 days at a time, over the last $_span weeks'
-                      : 'Average time a day for each of the last $_span months',
-                  type: EntryType.routine,
-                  icon: icon,
-                  points: [
-                    for (var i = first; i < starts.length; i++) TrendPoint(starts[i], values[i]),
-                  ],
-                  format: perDay,
-                  rowLabel: (p) => _periodLabel(p.at),
-                ),
+            : () => openDays(
+                name,
+                EntryType.routine,
+                icon,
+                perDayText(values.last),
+                (d) => onDay(d)
+                    .where((e) => e.type == EntryType.routine && e.title == name)
+                    .fold(Duration.zero, (sum, e) => sum + e.duration)
+                    .inMinutes
+                    .toDouble(),
+                (v) => formatDuration(Duration(minutes: v.round()))),
       );
     }
 
@@ -290,36 +299,29 @@ class _TrendsScreenState extends State<TrendsScreen> {
         trend: [
           for (var i = 0; i < lineCount; i++) first < 0 || i < first ? null : counts[i].toDouble(),
         ],
-        onTap: first < 0
+        onTap: countedDays.isEmpty
             ? null
-            : () => showTrendSheet(
-                  context,
-                  title: name,
-                  subtitle: _isWeek
-                      ? 'Times in each 7 days over the last $_span weeks'
-                      : 'Times per month for each of the last $_span months',
-                  type: EntryType.routine,
-                  icon: icon,
-                  points: [
-                    for (var i = first; i < starts.length; i++)
-                      TrendPoint(starts[i], counts[i].toDouble()),
-                  ],
-                  format: times,
-                  rowLabel: (p) =>
-                      '${_periodLabel(p.at)}${partial && p.at == start ? ' (so far)' : ''}',
-                ),
+            : () => openDays(
+                name,
+                EntryType.routine,
+                icon,
+                '${times(now.toDouble())} in 7 days',
+                (d) => onDay(d)
+                    .where((e) => e.type == EntryType.routine && e.title == name)
+                    .length
+                    .toDouble(),
+                times),
       );
     }
 
     final averages = [
       row(EntryType.breast, 'Breastfeeding', (t) => t.breast.inSeconds / 60,
-          (v) => '${formatDuration(Duration(minutes: v.round()))} a day'),
-      row(EntryType.bottle, 'Formula', (t) => t.bottleMl.toDouble(),
-          (v) => '${v.round()} ml a day'),
+          (v) => formatDuration(Duration(minutes: v.round()))),
+      row(EntryType.bottle, 'Formula', (t) => t.bottleMl.toDouble(), (v) => '${v.round()} ml'),
       row(EntryType.breastMilk, 'Breast milk by bottle', (t) => t.breastMilkMl.toDouble(),
-          (v) => '${v.round()} ml a day'),
-      row(EntryType.pump, 'Pumped', (t) => t.pumpMl.toDouble(), (v) => '${v.round()} ml a day'),
-      row(EntryType.diaper, 'Diapers', (t) => t.diaperCount.toDouble(), _perDay),
+          (v) => '${v.round()} ml'),
+      row(EntryType.pump, 'Pumped', (t) => t.pumpMl.toDouble(), (v) => '${v.round()} ml'),
+      row(EntryType.diaper, 'Diapers', (t) => t.diaperCount.toDouble(), _number),
     ];
     final routineTiles = [for (final name in routines) routineRow(name)];
     final hidden = widget.store.hiddenAverages;
@@ -398,13 +400,6 @@ class _TrendsScreenState extends State<TrendsScreen> {
               'All closed. Add a card to see an average again.',
               style: TextStyle(color: AppColors.muted, fontSize: AppText.label),
             ),
-          const SizedBox(height: 8),
-          Text(
-            'Feeds and diapers are averages a day; routines are times in these 7 days, '
-            'or time a day for timed ones like sleep. Tap a number to see how it '
-            "has changed over the last $_span weeks. Close the ones you don't need.",
-            style: TextStyle(color: AppColors.muted, fontSize: AppText.label),
-          ),
           if (closed.isNotEmpty) ...[
             const SizedBox(height: 16),
             OutlinedButton.icon(
@@ -468,11 +463,8 @@ class _TrendsScreenState extends State<TrendsScreen> {
     if (name != null) await widget.store.setAverageHidden(name, false);
   }
 
-  /// "6 a day" or "6.4 a day".
-  static String _perDay(double v) {
-    final n = v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
-    return '$n a day';
-  }
+  /// "6" or "6.4".
+  static String _number(double v) => v == v.roundToDouble() ? '${v.round()}' : v.toStringAsFixed(1);
 
   String _change(double now, double before) {
     if (before <= 0) return now > 0 ? 'New, none in $_before' : 'Same as $_before';
