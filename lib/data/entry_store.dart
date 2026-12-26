@@ -26,6 +26,7 @@ class EntryStore extends ChangeNotifier {
   static const _relationshipKey = 'my_relationship';
   static const _appointmentsKey = 'appointments';
   static const _dismissedKey = 'dismissed_appointment';
+  static const _hiddenAveragesKey = 'hidden_averages';
 
   SharedPreferences? _prefs;
   final List<Entry> _entries = [];
@@ -76,6 +77,18 @@ class EntryStore extends ChangeNotifier {
 
   /// The appointment whose reminder on Today was dismissed.
   String? get dismissedAppointment => _dismissedAppointment;
+
+  Set<String> _hiddenAverages = {};
+
+  /// Trends cards the parent closed (by name, such as "Formula").
+  Set<String> get hiddenAverages => Set.unmodifiable(_hiddenAverages);
+
+  /// Closes ([hidden] true) or brings back the Trends card called [name].
+  Future<void> setAverageHidden(String name, bool hidden) async {
+    hidden ? _hiddenAverages.add(name) : _hiddenAverages.remove(name);
+    notifyListeners();
+    await _prefs?.setStringList(_hiddenAveragesKey, _hiddenAverages.toList());
+  }
 
   /// Hides Today's reminder for appointment [id]; the next one still shows.
   Future<void> dismissAppointment(String id) async {
@@ -135,6 +148,7 @@ class EntryStore extends ChangeNotifier {
     _joinCode = _prefs!.getString(_joinCodeKey);
     _myRelationship = _prefs!.getString(_relationshipKey) ?? '';
     _dismissedAppointment = _prefs!.getString(_dismissedKey);
+    _hiddenAverages = {...?_prefs!.getStringList(_hiddenAveragesKey)};
     final appointments = _prefs!.getString(_appointmentsKey);
     _appointments
       ..clear()

@@ -873,22 +873,38 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Last 7 days'), findsOneWidget);
 
-    await tester.tap(find.text('Month'));
-    await tester.pumpAndSettle();
-    expect(find.text('This month'), findsOneWidget);
-    expect(find.text('The small lines show the last 6 months. Tap a row for its chart.'),
-        findsOneWidget);
+    expect(find.text('Month'), findsNothing);
+  });
 
-    await tester.tap(find.byTooltip('Previous month'));
+  testWidgets('trends cards can be closed and added back', (tester) async {
+    final store = await _startApp(tester);
+    await store.upsert(Entry(
+      id: 'a',
+      type: EntryType.bottle,
+      start: DateTime.now().subtract(const Duration(days: 1)),
+      end: DateTime.now().subtract(const Duration(days: 1)),
+      amountMl: 90,
+    ));
     await tester.pumpAndSettle();
-    expect(find.text('This month'), findsNothing);
+    await tester.tap(find.text('Trends'));
+    await tester.pumpAndSettle();
 
-    // Back to 7 days: the 7 days up to the end of the month on screen.
-    await tester.tap(find.text('7 days'));
+    expect(find.text('Formula'), findsOneWidget);
+    await tester.tap(find.byTooltip('Close Formula'));
     await tester.pumpAndSettle();
-    final now = DateTime.now();
-    final endOfLastMonth = DateTime(now.year, now.month, 0);
-    expect(find.text('7 days to ${DateFormat('d MMM').format(endOfLastMonth)}'), findsOneWidget);
+    expect(find.text('Formula'), findsNothing);
+    expect(store.hiddenAverages, contains('Formula'));
+
+    final add = find.text('Add a card (1)');
+    await tester.ensureVisible(add);
+    await tester.pumpAndSettle();
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Formula'));
+    await tester.pumpAndSettle();
+    expect(find.text('Formula'), findsOneWidget);
+    expect(store.hiddenAverages, isEmpty);
+    expect(find.textContaining('Add a card'), findsNothing);
   });
 
   testWidgets('leaving the baby out of the welcome: Today asks until it is added', (tester) async {

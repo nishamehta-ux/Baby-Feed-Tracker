@@ -31,7 +31,8 @@ class TrendsScreen extends StatefulWidget {
 }
 
 class _TrendsScreenState extends State<TrendsScreen> {
-  Period _period = Period.week;
+  /// Trends always cover a rolling 7 days.
+  final Period _period = Period.week;
 
   /// First day of the period on screen.
   late DateTime _start = _startOf(DateTime.now());
@@ -56,15 +57,6 @@ class _TrendsScreenState extends State<TrendsScreen> {
       : DateTime(start.year, start.month + n);
 
   int _daysIn(DateTime start) => _plus(start, 1).difference(start).inDays;
-
-  void _setPeriod(Period p) => setState(() {
-        // Keep the same moment in view: the period holding the old one's last
-        // day (today, for the current one).
-        final last = _plus(_start, 1).subtract(const Duration(days: 1));
-        final anchor = last.isAfter(_today) ? _today : last;
-        _period = p;
-        _start = _startOf(anchor);
-      });
 
   void _shift(int n) => setState(() => _start = _plus(_start, n));
 
@@ -156,23 +148,6 @@ class _TrendsScreenState extends State<TrendsScreen> {
                         onAction: () => showAddMenu(context, widget.store),
                       )
                     else ...[
-                      SegmentedButton<Period>(
-                        showSelectedIcon: false,
-                        style: SegmentedButton.styleFrom(
-                          backgroundColor: AppColors.surface,
-                          foregroundColor: AppColors.ink,
-                          selectedBackgroundColor: AppColors.selected,
-                          selectedForegroundColor: AppColors.onSelected,
-                          side: BorderSide(color: AppColors.surface),
-                        ),
-                        segments: const [
-                          ButtonSegment(value: Period.week, label: Text('7 days')),
-                          ButtonSegment(value: Period.month, label: Text('Month')),
-                        ],
-                        selected: {_period},
-                        onSelectionChanged: (v) => _setPeriod(v.first),
-                      ),
-                      const SizedBox(height: 20),
                       _buildCard(context),
                     ],
                   ],
@@ -202,7 +177,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
     final previous = history[history.length - 2];
 
     final routines = routineNames(widget.store.entries, until: end);
-    Widget row(
+    _TrendTile row(
       EntryType type,
       String name,
       double Function(Totals) measure,
@@ -213,7 +188,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
         for (var i = 0; i < history.length; i++)
           if (!history[i].isEmpty) TrendPoint(starts[i], history[i].of(measure)),
       ];
-      return _TrendRow(
+      return _TrendTile(
         type: type,
         icon: icon,
         name: name,
@@ -221,6 +196,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
         detail: previous.isEmpty
             ? 'Nothing logged in $_before'
             : _change(current.of(measure), previous.of(measure)),
+        onClose: () => widget.store.setAverageHidden(name, true),
         trend: [for (final w in history) w.isEmpty ? null : w.of(measure)],
         onTap: points.isEmpty
             ? null
@@ -241,7 +217,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
 
     // Timed routines (sleep, naps) are about how long: the average time a
     // day, counted like the other averages (finished days only).
-    Widget timedRoutineRow(String name, IconData? icon) {
+    _TrendTile timedRoutineRow(String name, IconData? icon) {
       double minutesPerDay(int i) {
         final s = starts[i];
         var list = entriesBetween(widget.store.entries, s, _plus(s, 1))
@@ -256,7 +232,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
       String perDay(double v) => '${formatDuration(Duration(minutes: v.round()))} a day';
       final values = [for (var i = 0; i < starts.length; i++) minutesPerDay(i)];
       final first = values.indexWhere((v) => v > 0);
-      return _TrendRow(
+      return _TrendTile(
         type: EntryType.routine,
         icon: icon,
         name: name,
@@ -264,6 +240,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
         detail: values[values.length - 2] <= 0 && values.last <= 0
             ? 'Nothing logged in $_before'
             : _change(values.last, values[values.length - 2]),
+        onClose: () => widget.store.setAverageHidden(name, true),
         trend: [for (var i = 0; i < values.length; i++) first < 0 || i < first ? null : values[i]],
         onTap: first < 0
             ? null
@@ -285,7 +262,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
     }
 
     // Other routines are counted per period: too sparse for daily averages.
-    Widget routineRow(String name) {
+    _TrendTile routineRow(String name) {
       final icon = routinePresets.where((r) => r.$1 == name).map((r) => r.$2).firstOrNull;
       final timed = widget.store.entries
           .any((e) => e.type == EntryType.routine && e.title == name && e.duration > Duration.zero);
@@ -301,7 +278,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
       // rolling 7 days is always whole.
       final partial = isCurrent && !_isWeek;
       final lineCount = partial ? counts.length - 1 : counts.length;
-      return _TrendRow(
+      return _TrendTile(
         type: EntryType.routine,
         icon: icon,
         name: name,
@@ -309,6 +286,7 @@ class _TrendsScreenState extends State<TrendsScreen> {
         detail: partial
             ? '${times(before.toDouble())} last month'
             : _change(now.toDouble(), before.toDouble()),
+        onClose: () => widget.store.setAverageHidden(name, true),
         trend: [
           for (var i = 0; i < lineCount; i++) first < 0 || i < first ? null : counts[i].toDouble(),
         ],
@@ -332,6 +310,26 @@ class _TrendsScreenState extends State<TrendsScreen> {
                 ),
       );
     }
+
+    final averages = [
+      row(EntryType.breast, 'Breastfeeding', (t) => t.breast.inSeconds / 60,
+          (v) => formatDuration(Duration(minutes: v.round()))),
+      row(EntryType.bottle, 'Formula', (t) => t.bottleMl.toDouble(), (v) => '${v.round()} ml'),
+      row(EntryType.breastMilk, 'Breast milk by bottle', (t) => t.breastMilkMl.toDouble(),
+          (v) => '${v.round()} ml'),
+      row(EntryType.pump, 'Pumped', (t) => t.pumpMl.toDouble(), (v) => '${v.round()} ml'),
+      row(EntryType.diaper, 'Diapers', (t) => t.diaperCount.toDouble(), _perDay),
+    ];
+    final routineTiles = [for (final name in routines) routineRow(name)];
+    final hidden = widget.store.hiddenAverages;
+    List<Widget> shown(List<_TrendTile> tiles) => [
+          for (final t in tiles)
+            if (!hidden.contains(t.name)) t,
+        ];
+    final closed = [
+      for (final t in [...averages, ...routineTiles])
+        if (hidden.contains(t.name)) t,
+    ];
 
     return AppCard(
       child: Column(
@@ -392,19 +390,17 @@ class _TrendsScreenState extends State<TrendsScreen> {
               "Today is added once it's over.",
               style: TextStyle(color: AppColors.muted, fontSize: AppText.label),
             ),
+          const SizedBox(height: 12),
+          _TileGrid(shown(averages)),
+          if (shown(averages).isEmpty)
+            Text(
+              'All closed. Add a card to see an average again.',
+              style: TextStyle(color: AppColors.muted, fontSize: AppText.label),
+            ),
           const SizedBox(height: 8),
-          row(EntryType.breast, 'Breastfeeding', (t) => t.breast.inSeconds / 60,
-              (v) => formatDuration(Duration(minutes: v.round()))),
-          row(EntryType.bottle, 'Formula', (t) => t.bottleMl.toDouble(), (v) => '${v.round()} ml'),
-          row(EntryType.breastMilk, 'Breast milk by bottle', (t) => t.breastMilkMl.toDouble(),
-              (v) => '${v.round()} ml'),
-          row(EntryType.pump, 'Pumped', (t) => t.pumpMl.toDouble(), (v) => '${v.round()} ml'),
-          row(EntryType.diaper, 'Diapers', (t) => t.diaperCount.toDouble(), _perDay),
-          const SizedBox(height: 4),
           Text(
-            _isWeek
-                ? 'The small lines show the last $_span weeks, 7 days at a time. Tap a row for its chart.'
-                : 'The small lines show the last $_span months. Tap a row for its chart.',
+            'Tap a number to see how it has changed over the last $_span weeks. '
+            "Close the ones you don't need.",
             style: TextStyle(color: AppColors.muted, fontSize: AppText.label),
           ),
           if (routines.isNotEmpty) ...[
@@ -418,8 +414,20 @@ class _TrendsScreenState extends State<TrendsScreen> {
                       : 'Times that month, or for timed ones, time a day.',
               style: TextStyle(color: AppColors.muted, fontSize: AppText.label),
             ),
-            const SizedBox(height: 8),
-            for (final name in routines) routineRow(name),
+            const SizedBox(height: 12),
+            _TileGrid(shown(routineTiles)),
+          ],
+          if (closed.isNotEmpty) ...[
+            const SizedBox(height: 16),
+            OutlinedButton.icon(
+              onPressed: () => _addCard(context, closed),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size.fromHeight(Style.buttonHeightCompact),
+                side: BorderSide(color: AppColors.divider, width: Style.buttonBorder),
+              ),
+              icon: const Icon(Icons.add_rounded, size: 20),
+              label: Text('Add a card (${closed.length})'),
+            ),
           ],
           const SizedBox(height: 24),
           Text('Each day', style: Theme.of(context).textTheme.titleMedium),
@@ -439,6 +447,37 @@ class _TrendsScreenState extends State<TrendsScreen> {
         ],
       ),
     );
+  }
+
+  /// Lists the closed cards; picking one brings it back.
+  Future<void> _addCard(BuildContext context, List<_TrendTile> closed) async {
+    final name = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text('Add a card', style: Theme.of(context).textTheme.titleLarge),
+            ),
+            for (final t in closed)
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                leading: EntryIcon(type: t.type, icon: t.icon),
+                title: Text(t.name, style: const TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text(t.value),
+                trailing: Icon(Icons.add_rounded, color: AppColors.primary),
+                onTap: () => Navigator.pop(context, t.name),
+              ),
+            const SizedBox(height: 12),
+          ],
+        ),
+      ),
+    );
+    if (name != null) await widget.store.setAverageHidden(name, false);
   }
 
   /// "6 a day" or "6.4 a day".
@@ -546,6 +585,120 @@ class _PeriodAverage {
 }
 
 /// One trend: icon, name, the current value, how it changed, a small line.
+/// Tiles two to a row, each row as tall as its tallest tile.
+class _TileGrid extends StatelessWidget {
+  const _TileGrid(this.tiles);
+
+  final List<Widget> tiles;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (var i = 0; i < tiles.length; i += 2)
+          Padding(
+            padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: tiles[i]),
+                  const SizedBox(width: 10),
+                  Expanded(child: i + 1 < tiles.length ? tiles[i + 1] : const SizedBox()),
+                ],
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// One average as a tile: the number first, then what it is and how it
+/// compares with the 7 days before. Tapping it opens the chart.
+class _TrendTile extends StatelessWidget {
+  const _TrendTile({
+    required this.type,
+    required this.name,
+    required this.value,
+    required this.detail,
+    required this.onTap,
+    this.onClose,
+    this.icon,
+    // Kept so callers can pass the history; tiles don't draw it.
+    List<double?>? trend,
+  });
+
+  final EntryType type;
+  final IconData? icon;
+  final String name;
+  final String value;
+  final String detail;
+  final VoidCallback? onTap;
+
+  /// Closes the card; it can be added back from "Add a card".
+  final VoidCallback? onClose;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.field,
+      borderRadius: BorderRadius.circular(AppRadius.tile),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppRadius.tile),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  EntryIcon(type: type, icon: icon),
+                  const Spacer(),
+                  if (onClose != null)
+                    SizedBox(
+                      width: 32,
+                      height: 32,
+                      child: IconButton(
+                        padding: EdgeInsets.zero,
+                        iconSize: 18,
+                        tooltip: 'Close $name',
+                        color: AppColors.muted,
+                        onPressed: onClose,
+                        icon: const Icon(Icons.close_rounded),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(value,
+                          style: const TextStyle(
+                              fontSize: AppText.title, fontWeight: FontWeight.w800)),
+                    ),
+                  ),
+                  if (onTap != null)
+                    Icon(Icons.chevron_right_rounded, color: AppColors.muted, size: 20),
+                ],
+              ),
+              const SizedBox(height: 2),
+              Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 4),
+              Text(detail, style: TextStyle(color: AppColors.muted, fontSize: AppText.label)),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _TrendRow extends StatelessWidget {
   const _TrendRow({
     required this.type,
