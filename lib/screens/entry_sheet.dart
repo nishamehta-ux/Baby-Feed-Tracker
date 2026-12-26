@@ -1053,8 +1053,21 @@ class _EntrySheetState extends State<EntrySheet> {
   /// and the end time it implies.
   List<Widget> _durationFields() {
     final duration = _timerElapsed;
-    // No timer here: a routine's length is typed, or set by its end time.
+    // Only sleep has a timer; other routines take a typed length or an end
+    // time.
     return [
+      if (_type == EntryType.routine && _finalTitle == 'Sleep')
+        Container(
+          decoration: BoxDecoration(border: Border(top: BorderSide(color: AppColors.divider))),
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 20),
+          child: _TimerBlock(
+            name: 'timer',
+            elapsed: duration,
+            running: _timerSince != null,
+            onToggle: _toggleTimer,
+            onEdit: _editTimer,
+          ),
+        ),
       _totalRow(duration, _editTimer),
       _timeRow('Start time'),
       _FormRow(

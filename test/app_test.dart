@@ -445,6 +445,17 @@ void main() {
     expect(store.entries.single.amountMl, 135);
   });
 
+  testWidgets('only sleep has a timer among routines', (tester) async {
+    await _startApp(tester);
+    await _openAdd(tester, 'Routine');
+    await tester.tap(find.text('Bath'));
+    await tester.pump();
+    expect(find.byTooltip('Enter the time'), findsNothing);
+    await tester.tap(find.text('Sleep'));
+    await tester.pump();
+    expect(find.byTooltip('Enter the time'), findsOneWidget);
+  });
+
   testWidgets('a timed sleep shows as time a day in trends', (tester) async {
     final store = await _startApp(tester);
     await _openAdd(tester, 'Routine');
