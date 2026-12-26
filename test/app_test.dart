@@ -876,6 +876,26 @@ void main() {
     expect(find.text('Month'), findsNothing);
   });
 
+  testWidgets('quick add buttons can be closed and added back', (tester) async {
+    final store = await _startApp(tester);
+    expect(find.text('Wet'), findsOneWidget);
+    await tester.ensureVisible(find.byTooltip('Close Diaper, Wet'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Close Diaper, Wet'));
+    await tester.pumpAndSettle();
+    expect(store.hiddenQuickActions, {'wet'});
+    expect(find.text('Wet'), findsNothing);
+
+    await tester.ensureVisible(find.byTooltip('Add a quick button (1 closed)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Add a quick button (1 closed)'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Wet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Wet'), findsOneWidget);
+    expect(store.hiddenQuickActions, isEmpty);
+  });
+
   testWidgets('trends cards can be closed and added back', (tester) async {
     final store = await _startApp(tester);
     await store.upsert(Entry(

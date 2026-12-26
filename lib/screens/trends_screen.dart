@@ -597,13 +597,13 @@ class _TileGrid extends StatelessWidget {
       children: [
         for (var i = 0; i < tiles.length; i += 2)
           Padding(
-            padding: EdgeInsets.only(top: i == 0 ? 0 : 10),
+            padding: EdgeInsets.only(top: i == 0 ? 0 : 8),
             child: IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(child: tiles[i]),
-                  const SizedBox(width: 10),
+                  const SizedBox(width: 8),
                   Expanded(child: i + 1 < tiles.length ? tiles[i + 1] : const SizedBox()),
                 ],
               ),
@@ -648,21 +648,21 @@ class _TrendTile extends StatelessWidget {
         onTap: onTap,
         borderRadius: BorderRadius.circular(AppRadius.tile),
         child: Padding(
-          padding: const EdgeInsets.all(14),
+          padding: const EdgeInsets.fromLTRB(12, 10, 6, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 children: [
-                  EntryIcon(type: type, icon: icon),
+                  EntryIcon(type: type, icon: icon, size: EntryIcon.small),
                   const Spacer(),
                   if (onClose != null)
                     SizedBox(
-                      width: 32,
-                      height: 32,
+                      width: 28,
+                      height: 28,
                       child: IconButton(
                         padding: EdgeInsets.zero,
-                        iconSize: 18,
+                        iconSize: 16,
                         tooltip: 'Close $name',
                         color: AppColors.muted,
                         onPressed: onClose,
@@ -671,7 +671,7 @@ class _TrendTile extends StatelessWidget {
                     ),
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 6),
               Row(
                 children: [
                   Flexible(
@@ -679,8 +679,7 @@ class _TrendTile extends StatelessWidget {
                       fit: BoxFit.scaleDown,
                       alignment: Alignment.centerLeft,
                       child: Text(value,
-                          style: const TextStyle(
-                              fontSize: AppText.title, fontWeight: FontWeight.w800)),
+                          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w800)),
                     ),
                   ),
                   if (onTap != null)
@@ -688,9 +687,10 @@ class _TrendTile extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 2),
-              Text(name, style: const TextStyle(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 4),
-              Text(detail, style: TextStyle(color: AppColors.muted, fontSize: AppText.label)),
+              Text(name,
+                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: AppText.label)),
+              const SizedBox(height: 2),
+              Text(detail, style: TextStyle(color: AppColors.muted, fontSize: AppText.caption)),
             ],
           ),
         ),

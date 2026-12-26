@@ -59,6 +59,7 @@ class QuickActions extends StatelessWidget {
         (
           used((e) => e.type == EntryType.breast),
           _Tile(
+            id: 'breast',
             type: EntryType.breast,
             title: 'Breastfeed',
             subtitle: 'Next: ${side == BreastSide.left ? 'left' : 'right'} side',
@@ -68,6 +69,7 @@ class QuickActions extends StatelessWidget {
         (
           used((e) => e.type == EntryType.pump),
           _Tile(
+            id: 'pump',
             type: EntryType.pump,
             title: 'Pump',
             subtitle: 'Timer',
@@ -79,6 +81,7 @@ class QuickActions extends StatelessWidget {
         (
           used((e) => e.isBottle),
           _Tile(
+            id: 'bottle',
             type: lastBottle.type,
             title: 'Bottle ${lastBottle.amountMl} ml',
             subtitle: lastBottle.type.shortLabel,
@@ -88,6 +91,7 @@ class QuickActions extends StatelessWidget {
       (
         used((e) => e.diaper == DiaperKind.wet),
         _Tile(
+          id: 'wet',
           type: EntryType.diaper,
           title: 'Diaper',
           subtitle: 'Wet',
@@ -97,6 +101,7 @@ class QuickActions extends StatelessWidget {
       (
         used((e) => e.diaper == DiaperKind.dirty || e.diaper == DiaperKind.both),
         _Tile(
+          id: 'dirty',
           type: EntryType.diaper,
           title: 'Diaper',
           subtitle: 'Dirty',
@@ -110,15 +115,98 @@ class QuickActions extends StatelessWidget {
         final byUse = tiles[b].$1.compareTo(tiles[a].$1);
         return byUse != 0 ? byUse : a.compareTo(b);
       });
-    final sorted = [for (final i in order) tiles[i].$2];
+    final hidden = store.hiddenQuickActions;
+    final all = [for (final i in order) tiles[i].$2 as _Tile];
+    final sorted = [
+      for (final t in all)
+        if (!hidden.contains(t.id)) t
+    ];
+    final closed = [
+      for (final t in all)
+        if (hidden.contains(t.id)) t
+    ];
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       clipBehavior: Clip.none,
       child: Row(
         children: [
-          for (final t in sorted) ...[t, const SizedBox(width: 8)],
+          for (final t in sorted) ...[
+            _Tile(
+              id: t.id,
+              type: t.type,
+              title: t.title,
+              subtitle: t.subtitle,
+              onTap: t.onTap,
+              onClose: () => store.setQuickActionHidden(t.id, true),
+            ),
+            const SizedBox(width: 8),
+          ],
+          if (closed.isNotEmpty)
+            _AddTile(
+              count: closed.length,
+              onTap: () => _addBack(context, closed),
+            ),
         ],
+      ),
+    );
+  }
+
+  /// Lists the closed quick add buttons; picking one brings it back.
+  Future<void> _addBack(BuildContext context, List<_Tile> closed) async {
+    final id = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Text('Add a quick button', style: Theme.of(context).textTheme.titleLarge),
+            ),
+            for (final t in closed)
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                leading: EntryIcon(type: t.type),
+                title: Text(t.title, style: const TextStyle(fontWeight: FontWeight.w700)),
+                subtitle: Text(t.subtitle),
+                trailing: Icon(Icons.add_rounded, color: AppColors.primary),
+                onTap: () => Navigator.pop(context, t.id),
+              ),
+            const SizedBox(height: 12),
+          ],
+        ),
+      ),
+    );
+    if (id != null) await store.setQuickActionHidden(id, false);
+  }
+}
+
+/// The last tile in the row once a button is closed: brings closed ones back.
+class _AddTile extends StatelessWidget {
+  const _AddTile({required this.count, required this.onTap});
+
+  final int count;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.surface,
+      shape: const CircleBorder(),
+      child: InkWell(
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: Tooltip(
+          message: 'Add a quick button ($count closed)',
+          child: SizedBox(
+            width: 56,
+            height: 56,
+            child: Icon(Icons.add_rounded, color: AppColors.ink),
+          ),
+        ),
       ),
     );
   }
@@ -126,62 +214,87 @@ class QuickActions extends StatelessWidget {
 
 class _Tile extends StatelessWidget {
   const _Tile({
+    required this.id,
+    this.onClose,
     required this.type,
     required this.title,
     required this.subtitle,
     required this.onTap,
   });
 
+  /// Saved when the button is closed.
+  final String id;
   final EntryType type;
   final String title;
   final String subtitle;
   final VoidCallback onTap;
+  final VoidCallback? onClose;
 
   @override
   Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: '$title, $subtitle',
-      child: DecoratedBox(
-        decoration: BoxDecoration(
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.tile),
+        boxShadow: cardShadow,
+      ),
+      child: Material(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.tile),
+        child: InkWell(
           borderRadius: BorderRadius.circular(AppRadius.tile),
-          boxShadow: cardShadow,
-        ),
-        child: Material(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.tile),
-          child: InkWell(
-            borderRadius: BorderRadius.circular(AppRadius.tile),
-            onTap: onTap,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(10, 10, 16, 10),
-              child: ExcludeSemantics(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    EntryIcon(type: type, size: EntryIcon.medium),
-                    const SizedBox(width: 10),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+          onTap: onTap,
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(10, 10, onClose == null ? 16 : 4, 10),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Semantics(
+                  button: true,
+                  label: '$title, $subtitle',
+                  child: ExcludeSemantics(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Text(
-                          title,
-                          style: TextStyle(
-                            fontWeight: FontWeight.w700,
-                            fontSize: AppText.body,
-                            color: AppColors.ink,
-                          ),
-                        ),
-                        Text(
-                          subtitle,
-                          style: TextStyle(fontSize: AppText.label, color: AppColors.muted),
+                        EntryIcon(type: type, size: EntryIcon.medium),
+                        const SizedBox(width: 10),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text(
+                              title,
+                              style: TextStyle(
+                                fontWeight: FontWeight.w700,
+                                fontSize: AppText.body,
+                                color: AppColors.ink,
+                              ),
+                            ),
+                            Text(
+                              subtitle,
+                              style: TextStyle(fontSize: AppText.label, color: AppColors.muted),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
+                  ),
                 ),
-              ),
+                if (onClose != null) ...[
+                  const SizedBox(width: 4),
+                  SizedBox(
+                    width: 28,
+                    height: 28,
+                    child: IconButton(
+                      padding: EdgeInsets.zero,
+                      iconSize: 16,
+                      tooltip: 'Close $title, $subtitle',
+                      color: AppColors.muted,
+                      onPressed: onClose,
+                      icon: const Icon(Icons.close_rounded),
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
         ),

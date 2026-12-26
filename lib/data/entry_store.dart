@@ -27,6 +27,7 @@ class EntryStore extends ChangeNotifier {
   static const _appointmentsKey = 'appointments';
   static const _dismissedKey = 'dismissed_appointment';
   static const _hiddenAveragesKey = 'hidden_averages';
+  static const _hiddenQuickKey = 'hidden_quick_actions';
 
   SharedPreferences? _prefs;
   final List<Entry> _entries = [];
@@ -90,6 +91,18 @@ class EntryStore extends ChangeNotifier {
     await _prefs?.setStringList(_hiddenAveragesKey, _hiddenAverages.toList());
   }
 
+  Set<String> _hiddenQuick = {};
+
+  /// Quick add buttons on Today the parent closed (by id, such as "wet").
+  Set<String> get hiddenQuickActions => Set.unmodifiable(_hiddenQuick);
+
+  /// Closes ([hidden] true) or brings back the quick add button [id].
+  Future<void> setQuickActionHidden(String id, bool hidden) async {
+    hidden ? _hiddenQuick.add(id) : _hiddenQuick.remove(id);
+    notifyListeners();
+    await _prefs?.setStringList(_hiddenQuickKey, _hiddenQuick.toList());
+  }
+
   /// Hides Today's reminder for appointment [id]; the next one still shows.
   Future<void> dismissAppointment(String id) async {
     _dismissedAppointment = id;
@@ -149,6 +162,7 @@ class EntryStore extends ChangeNotifier {
     _myRelationship = _prefs!.getString(_relationshipKey) ?? '';
     _dismissedAppointment = _prefs!.getString(_dismissedKey);
     _hiddenAverages = {...?_prefs!.getStringList(_hiddenAveragesKey)};
+    _hiddenQuick = {...?_prefs!.getStringList(_hiddenQuickKey)};
     final appointments = _prefs!.getString(_appointmentsKey);
     _appointments
       ..clear()
