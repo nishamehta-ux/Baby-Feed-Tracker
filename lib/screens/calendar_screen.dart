@@ -341,8 +341,8 @@ class _KindIcon extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: AppColors.selected, shape: BoxShape.circle),
-      child: Icon(iconForAppointment(kind), size: size * 0.5, color: AppColors.onSelected),
+      decoration: BoxDecoration(color: AppColors.mist, shape: BoxShape.circle),
+      child: Icon(iconForAppointment(kind), size: size * 0.5, color: AppColors.ink),
     );
   }
 }

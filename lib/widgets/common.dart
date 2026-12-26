@@ -233,8 +233,8 @@ class NudgeCard extends StatelessWidget {
           Container(
             width: 52,
             height: 52,
-            decoration: BoxDecoration(color: AppColors.selected, shape: BoxShape.circle),
-            child: Icon(icon, size: 26, color: AppColors.onSelected),
+            decoration: BoxDecoration(color: AppColors.mist, shape: BoxShape.circle),
+            child: Icon(icon, size: 26, color: AppColors.ink),
           ),
           const SizedBox(height: 16),
           Text(title, style: Theme.of(context).textTheme.titleLarge),
