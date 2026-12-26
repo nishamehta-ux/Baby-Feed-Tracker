@@ -11,6 +11,7 @@ import '../widgets/common.dart';
 import '../widgets/presets.dart';
 import '../widgets/sparkline.dart';
 import '../widgets/timeline_tile.dart';
+import 'entry_sheet.dart';
 import 'trend_sheet.dart';
 
 enum Period { week, month }
@@ -144,24 +145,36 @@ class _TrendsScreenState extends State<TrendsScreen> {
                     const SizedBox(height: 16),
                     Text('Trends', style: Theme.of(context).textTheme.headlineMedium),
                     const SizedBox(height: 16),
-                    SegmentedButton<Period>(
-                      showSelectedIcon: false,
-                      style: SegmentedButton.styleFrom(
-                        backgroundColor: AppColors.surface,
-                        foregroundColor: AppColors.ink,
-                        selectedBackgroundColor: AppColors.selected,
-                        selectedForegroundColor: AppColors.onSelected,
-                        side: BorderSide(color: AppColors.surface),
+                    if (widget.store.entries.isEmpty)
+                      NudgeCard(
+                        icon: Icons.insights_rounded,
+                        title: 'Your patterns will show up here',
+                        text: 'Log for a couple of days and Trends shows '
+                            "${babyCalled(widget.store.babyName)}'s daily averages for feeds, "
+                            'sleep and diapers, and how this week compares with the last.',
+                        action: 'Log the first entry',
+                        onAction: () => showAddMenu(context, widget.store),
+                      )
+                    else ...[
+                      SegmentedButton<Period>(
+                        showSelectedIcon: false,
+                        style: SegmentedButton.styleFrom(
+                          backgroundColor: AppColors.surface,
+                          foregroundColor: AppColors.ink,
+                          selectedBackgroundColor: AppColors.selected,
+                          selectedForegroundColor: AppColors.onSelected,
+                          side: BorderSide(color: AppColors.surface),
+                        ),
+                        segments: const [
+                          ButtonSegment(value: Period.week, label: Text('7 days')),
+                          ButtonSegment(value: Period.month, label: Text('Month')),
+                        ],
+                        selected: {_period},
+                        onSelectionChanged: (v) => _setPeriod(v.first),
                       ),
-                      segments: const [
-                        ButtonSegment(value: Period.week, label: Text('7 days')),
-                        ButtonSegment(value: Period.month, label: Text('Month')),
-                      ],
-                      selected: {_period},
-                      onSelectionChanged: (v) => _setPeriod(v.first),
-                    ),
-                    const SizedBox(height: 20),
-                    _buildCard(context),
+                      const SizedBox(height: 20),
+                      _buildCard(context),
+                    ],
                   ],
                 ),
               ),

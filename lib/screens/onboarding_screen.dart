@@ -82,7 +82,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         0 => 'Get started',
         _accountPage when !_signedIn => _creating ? 'Create account' : 'Log in',
         _ when !_last => 'Continue',
-        _ => 'Start tracking',
+        _ => "Let's begin",
       };
 
   @override
@@ -224,8 +224,8 @@ class _WelcomePage extends StatelessWidget {
           ),
           const SizedBox(height: 14),
           Text(
-            'One calm place for feeds, sleep, diapers and health. Log in a tap, and let the app '
-            'remember the rest.',
+            "The early days go by in a blur. We'll keep track of the feeds, naps and diaper "
+            'changes, so you can spend less time remembering and more time with your little one.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: AppText.subtitle, color: AppColors.muted, height: 1.4),
           ),
@@ -272,12 +272,12 @@ class _FeaturesPage extends StatelessWidget {
   const _FeaturesPage();
 
   static const _features = [
-    (Icons.touch_app_rounded, 'Log feeds, diapers and sleep in a tap'),
-    (Icons.view_timeline_rounded, 'See every day on one timeline'),
-    (Icons.insights_rounded, 'Spot patterns in Trends'),
-    (Icons.calendar_month_rounded, 'Keep appointments and visit notes'),
-    (Icons.health_and_safety_rounded, 'Share a health passport with the doctor'),
-    (Icons.group_add_rounded, 'Track together with family'),
+    (Icons.touch_app_rounded, 'Log a feed, nap or diaper change in one tap'),
+    (Icons.view_timeline_rounded, 'See the whole day at a glance, even at 3am'),
+    (Icons.insights_rounded, "Watch your baby's rhythms take shape"),
+    (Icons.calendar_month_rounded, 'Never miss a check-up or vaccination'),
+    (Icons.health_and_safety_rounded, 'Have the answers ready for the doctor'),
+    (Icons.group_add_rounded, 'Share the load with your partner and family'),
   ];
 
   @override
@@ -287,7 +287,7 @@ class _FeaturesPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('What you can do', style: Theme.of(context).textTheme.headlineMedium),
+          Text("We've got you, day and night", style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: 24),
           for (final (icon, text) in _features)
             Padding(
@@ -327,12 +327,12 @@ class _AccountPage extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(account == null ? 'Create your account' : "You're signed in",
+          Text(account == null ? "Let's get you set up" : "You're all set",
               style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: 6),
           Text(
             account == null
-                ? 'Your name shows on what you log and on invites to family.'
+                ? 'An account keeps everything you log safe, and lets family join you later.'
                 : '${account.name} · ${account.email}',
             style: TextStyle(color: AppColors.muted, height: 1.35),
           ),
@@ -364,11 +364,12 @@ class BabyDetailsForm extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('About your baby', style: Theme.of(context).textTheme.headlineMedium),
+          Text('Now, tell us about your little one',
+              style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: 6),
           Text(
-            'Their name and age show on Today and in the health passport. The photo is '
-            'optional, and you can change any of it in Profile.',
+            'Their name and birthday let us show how old they are on Today and in the health '
+            "passport. A photo is a lovely extra. You can change any of this later.",
             style: TextStyle(color: AppColors.muted, height: 1.35),
           ),
           const SizedBox(height: 24),

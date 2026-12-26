@@ -41,11 +41,34 @@ class FamilyCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Track ${store.babyName} together. Invite a partner, grandparent or nanny to add '
-            'and see entries.',
-            style: TextStyle(color: AppColors.muted),
-          ),
+          if (store.family.isEmpty) ...[
+            Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(color: AppColors.selected, shape: BoxShape.circle),
+                  child: Icon(Icons.diversity_1_rounded, size: 22, color: AppColors.onSelected),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child:
+                      Text('Bring in your village', style: Theme.of(context).textTheme.titleLarge),
+                ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'Invite your partner, a grandparent or the nanny. Everyone logs to the same '
+              'timeline, so nobody has to ask when ${babyCalled(store.babyName)} last ate.',
+              style: TextStyle(color: AppColors.muted, height: 1.4),
+            ),
+          ] else
+            Text(
+              'Track ${babyCalled(store.babyName)} together. Everyone here can add and see '
+              'entries.',
+              style: TextStyle(color: AppColors.muted),
+            ),
           const SizedBox(height: 12),
           _MemberRow(
             initial: account?.name ?? 'You',

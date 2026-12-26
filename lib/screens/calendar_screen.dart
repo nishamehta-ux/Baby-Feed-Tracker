@@ -112,6 +112,17 @@ class _CalendarScreenState extends State<CalendarScreen> {
                       ),
                       const SizedBox(height: 24),
                     ],
+                    if (all.isEmpty) ...[
+                      NudgeCard(
+                        icon: Icons.event_available_rounded,
+                        title: 'Plan the next check-up',
+                        text: 'Keep check-ups and vaccinations in one place. Today reminds you '
+                            'the week before, and you can jot down notes from each visit.',
+                        action: 'Add an appointment',
+                        onAction: () => showAppointmentSheet(context, store, day: _selected),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
                     AppCard(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,7 +148,7 @@ class _CalendarScreenState extends State<CalendarScreen> {
                           if (onDay.isEmpty)
                             Padding(
                               padding: const EdgeInsets.symmetric(vertical: 10),
-                              child: Text('Nothing planned.',
+                              child: Text('Nothing planned. A free day.',
                                   style: TextStyle(color: AppColors.muted)),
                             )
                           else

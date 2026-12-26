@@ -243,6 +243,18 @@ class _TodayScreenState extends State<TodayScreen> {
   }
 
   Widget _buildOverview(BuildContext context) {
+    // Nothing logged yet at all: invite the first entry instead of an empty day.
+    if (store.entries.isEmpty) {
+      final name = babyCalled(store.babyName);
+      return NudgeCard(
+        icon: Icons.favorite_rounded,
+        title: 'Start with the next feed',
+        text: 'Tap when a feed, nap or diaper change happens, or add one from earlier. '
+            "Each one fills in $name's day, so there's nothing to remember.",
+        action: 'Log the first entry',
+        onAction: () => showAddMenu(context, store),
+      );
+    }
     final day = widget.day.value;
     final isToday = day == _today;
     final now = DateTime.now();
@@ -389,7 +401,9 @@ class _TodayScreenState extends State<TodayScreen> {
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Center(
                 child: Text(
-                  isToday ? 'Nothing logged yet today.' : 'Nothing logged on this day.',
+                  isToday
+                      ? 'A fresh new day. Log the first feed when it happens.'
+                      : 'Nothing was logged on this day.',
                   style: TextStyle(color: AppColors.muted),
                 ),
               ),
@@ -486,7 +500,7 @@ class _AddBabyDetails extends StatelessWidget {
     final title = named
         ? "Add ${store.babyName}'s date of birth"
         : store.birthDate == null
-            ? "Add your baby's details"
+            ? 'Tell us about your little one'
             : "Add your baby's name";
     return Padding(
       padding: const EdgeInsets.only(top: 16),
@@ -511,7 +525,8 @@ class _AddBabyDetails extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Finish setting up: their age shapes Today, Trends and the health passport.',
+              'Add their name and birthday so Today and the health passport can show how old '
+              'they are. It only takes a moment.',
               style: TextStyle(color: AppColors.muted, height: 1.35),
             ),
             const SizedBox(height: 12),

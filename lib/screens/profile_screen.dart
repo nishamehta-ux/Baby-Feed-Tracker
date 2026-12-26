@@ -386,7 +386,7 @@ class _SignInSheetState extends State<_SignInSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(_creating ? 'Create your account' : 'Log in',
+            Text(_creating ? "Let's get you set up" : 'Welcome back',
                 style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: 16),
             AccountForm(

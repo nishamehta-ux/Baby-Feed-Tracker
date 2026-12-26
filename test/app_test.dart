@@ -35,7 +35,7 @@ Future<void> _openAdd(WidgetTester tester, String option) async {
 void main() {
   testWidgets('log bottles from the drawer and see them in the summary', (tester) async {
     final store = await _startApp(tester);
-    expect(find.text('Nothing logged yet today.'), findsOneWidget);
+    expect(find.text('Start with the next feed'), findsOneWidget);
     expect(find.widgetWithText(FloatingActionButton, 'Add an entry'), findsOneWidget);
 
     // Formula, 30 ml.
@@ -254,6 +254,8 @@ void main() {
     await tester.pump();
     expect(find.text('Timing right side'), findsOneWidget);
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 1100)));
+    await tester.ensureVisible(find.text('Finish'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Finish'));
     await tester.pumpAndSettle();
     expect(find.byType(EntrySheet), findsOneWidget);
@@ -578,7 +580,7 @@ void main() {
     final store = await _startApp(tester);
     await tester.tap(find.text('Calendar'));
     await tester.pumpAndSettle();
-    expect(find.text('Nothing planned.'), findsOneWidget);
+    expect(find.text('Nothing planned. A free day.'), findsOneWidget);
 
     await tester.tap(find.text('Add appointment'));
     await tester.pumpAndSettle();
@@ -762,18 +764,18 @@ void main() {
     expect(find.text('Welcome to\nOh baby baby!'), findsOneWidget);
     await tester.tap(find.text('Get started'));
     await tester.pumpAndSettle();
-    expect(find.text('What you can do'), findsOneWidget);
-    expect(find.text('Track together with family'), findsOneWidget);
+    expect(find.text("We've got you, day and night"), findsOneWidget);
+    expect(find.text('Share the load with your partner and family'), findsOneWidget);
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
 
     // An account comes before the baby's details.
-    expect(find.text('Create your account'), findsOneWidget);
+    expect(find.text("Let's get you set up"), findsOneWidget);
     expect(find.text('Skip'), findsNothing);
     await tester.tap(find.text('Create account'));
     await tester.pumpAndSettle();
     expect(find.text('Enter your name.'), findsOneWidget);
-    expect(find.text('About your baby'), findsNothing);
+    expect(find.text('Now, tell us about your little one'), findsNothing);
     await tester.enterText(find.widgetWithText(TextField, 'Your name'), 'Nisha');
     await tester.enterText(find.widgetWithText(TextField, 'Email'), 'nisha@example.com');
     await tester.enterText(find.widgetWithText(TextField, 'Password'), 'anika2026');
@@ -781,17 +783,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(store.account?.email, 'nisha@example.com');
 
-    expect(find.text('About your baby'), findsOneWidget);
+    expect(find.text('Now, tell us about your little one'), findsOneWidget);
     // The name and date of birth are needed to start.
     await tester.enterText(find.widgetWithText(TextField, "Baby's name"), 'Anika');
-    await tester.tap(find.text('Start tracking'));
+    await tester.tap(find.text("Let's begin"));
     await tester.pumpAndSettle();
     expect(find.text("Add your baby's date of birth."), findsOneWidget);
     await tester.tap(find.text('Date of birth'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('OK'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Start tracking'));
+    await tester.tap(find.text("Let's begin"));
     await tester.pumpAndSettle();
     expect(store.babyName, 'Anika');
     expect(store.hasBabyDetails, isTrue);
@@ -814,12 +816,12 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
-    expect(find.text("You're signed in"), findsOneWidget);
+    expect(find.text("You're all set"), findsOneWidget);
     await tester.tap(find.text('Continue'));
     await tester.pumpAndSettle();
     expect(find.widgetWithText(TextField, "Baby's name"), findsOneWidget);
     expect(find.text('Anika'), findsOneWidget);
-    await tester.tap(find.text('Start tracking'));
+    await tester.tap(find.text("Let's begin"));
     await tester.pumpAndSettle();
     expect(find.text('See the welcome again'), findsOneWidget);
     expect(store.babyName, 'Anika');
@@ -832,9 +834,22 @@ void main() {
     expect(store.onboarded, isTrue);
   });
 
-  testWidgets('trends switch to months', (tester) async {
-    await _startApp(tester);
+  testWidgets('trends invite the first entry, then switch to months', (tester) async {
+    final store = await _startApp(tester);
     await tester.tap(find.text('Trends'));
+    await tester.pumpAndSettle();
+    expect(find.text('Your patterns will show up here'), findsOneWidget);
+    expect(find.text('Last 7 days'), findsNothing);
+
+    await store.upsert(Entry(
+      id: 'a',
+      type: EntryType.bottle,
+      start: DateTime.now().subtract(const Duration(days: 1)),
+      end: DateTime.now().subtract(const Duration(days: 1)),
+      amountMl: 90,
+    ));
+    await tester.pumpAndSettle();
+    expect(find.text('Your patterns will show up here'), findsNothing);
     await tester.pumpAndSettle();
     expect(find.text('Last 7 days'), findsOneWidget);
 
@@ -882,7 +897,7 @@ void main() {
     await tester.tap(find.text("I'll add these later"));
     await tester.pumpAndSettle();
     expect(store.onboarded, isTrue);
-    expect(find.text("Add your baby's details"), findsOneWidget);
+    expect(find.text('Tell us about your little one'), findsOneWidget);
 
     await tester.tap(find.text('Add details'));
     await tester.pumpAndSettle();

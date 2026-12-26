@@ -198,3 +198,64 @@ class BabyAvatar extends StatelessWidget {
     );
   }
 }
+
+/// A warm card that invites the parent to add something, in place of an
+/// empty screen: an icon, a short heading, why it helps, and the button that
+/// does it.
+class NudgeCard extends StatelessWidget {
+  const NudgeCard({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.text,
+    required this.action,
+    required this.onAction,
+    this.secondary,
+    this.onSecondary,
+  });
+
+  final IconData icon;
+  final String title;
+  final String text;
+  final String action;
+  final VoidCallback onAction;
+  final String? secondary;
+  final VoidCallback? onSecondary;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(color: AppColors.selected, shape: BoxShape.circle),
+            child: Icon(icon, size: 26, color: AppColors.onSelected),
+          ),
+          const SizedBox(height: 16),
+          Text(title, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 6),
+          Text(text, style: TextStyle(color: AppColors.muted, height: 1.4)),
+          const SizedBox(height: 20),
+          FilledButton(
+            onPressed: onAction,
+            style: FilledButton.styleFrom(
+              minimumSize: const Size.fromHeight(48),
+              shape: const StadiumBorder(),
+            ),
+            child: Text(action),
+          ),
+          if (secondary != null) ...[
+            const SizedBox(height: 4),
+            Center(child: TextButton(onPressed: onSecondary, child: Text(secondary!))),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// The baby's name for friendly copy: "your baby" until it's set.
+String babyCalled(String name) => name == 'My baby' ? 'your baby' : name;
