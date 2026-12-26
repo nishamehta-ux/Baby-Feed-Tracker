@@ -84,6 +84,17 @@ String newInviteCode([Random? random]) {
 /// Who someone can be to the family, offered when inviting them.
 const relationships = ['Partner', 'Grandparent', 'Nanny', 'Aunt or uncle', 'Family friend'];
 
+/// Who you can be to the baby, asked when making an account or joining.
+const myRelationships = [
+  'Mum',
+  'Dad',
+  'Parent',
+  'Grandparent',
+  'Nanny',
+  'Aunt or uncle',
+  'Family friend',
+];
+
 /// Where invite links point. Opening one in the app joins the family; it
 /// needs the sync server to be live.
 const inviteLinkBase = 'https://ohbabybaby.app/j/';

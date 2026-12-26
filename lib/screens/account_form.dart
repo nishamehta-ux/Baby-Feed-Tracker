@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../data/entry_store.dart';
+import '../models/family.dart';
 import '../theme.dart';
+import '../widgets/relationship_picker.dart';
 
 /// Create an account (name, email, password) or log in to one, for the
 /// welcome and for Profile. The button that submits it belongs to the page
@@ -23,6 +25,7 @@ class AccountFormState extends State<AccountForm> {
   final _name = TextEditingController();
   final _email = TextEditingController();
   final _password = TextEditingController();
+  late String _relationship = widget.store.myRelationship;
   late bool _creating = !widget.store.hasSavedAccount;
   bool _showPassword = false;
   bool _busy = false;
@@ -57,6 +60,8 @@ class AccountFormState extends State<AccountForm> {
     String? error;
     if (_creating && name.isEmpty) {
       error = 'Enter your name.';
+    } else if (_creating && _relationship.isEmpty) {
+      error = 'Choose who you are to the baby.';
     } else if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) {
       error = 'Enter a valid email address.';
     } else if (_creating && password.length < 8) {
@@ -71,6 +76,7 @@ class AccountFormState extends State<AccountForm> {
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _busy = true);
     if (_creating) {
+      await widget.store.setMyRelationship(_relationship);
       await widget.store.createAccount(Account(name: name, email: email), password);
     } else {
       error = await widget.store.logIn(email, password);
@@ -98,6 +104,18 @@ class AccountFormState extends State<AccountForm> {
               textInputAction: TextInputAction.next,
               autofillHints: const [AutofillHints.name],
               decoration: const InputDecoration(labelText: 'Your name'),
+            ),
+            const SizedBox(height: 16),
+            Text('Who are you to the baby?', style: Theme.of(context).textTheme.titleMedium),
+            const SizedBox(height: 8),
+            RelationshipPicker(
+              options: myRelationships,
+              initial: _relationship,
+              otherHint: 'For example, Godmother',
+              onChanged: (v) => setState(() {
+                _relationship = v;
+                _error = null;
+              }),
             ),
             const SizedBox(height: 12),
           ],

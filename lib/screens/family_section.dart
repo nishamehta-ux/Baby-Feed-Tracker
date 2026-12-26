@@ -8,6 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../data/entry_store.dart';
 import '../models/family.dart';
 import '../theme.dart';
+import '../widgets/relationship_picker.dart';
 import '../widgets/common.dart';
 import 'profile_screen.dart';
 
@@ -73,7 +74,10 @@ class FamilyCard extends StatelessWidget {
           _MemberRow(
             initial: account?.name ?? 'You',
             name: account == null ? 'You' : '${account.name} (you)',
-            detail: account?.email ?? 'Not signed in',
+            detail: [
+              if (store.myRelationship.isNotEmpty) store.myRelationship,
+              account?.email ?? 'Not signed in',
+            ].join(' · '),
             badge: 'Owner',
           ),
           for (final c in store.family)
@@ -285,29 +289,25 @@ class _InviteSheet extends StatefulWidget {
 
 class _InviteSheetState extends State<_InviteSheet> {
   final _name = TextEditingController();
-  final _other = TextEditingController();
-  String? _relationship;
+  String _relationship = '';
   Access _access = Access.edit;
   String? _error;
-
-  bool get _isOther => _relationship == 'Other';
 
   @override
   void dispose() {
     _name.dispose();
-    _other.dispose();
     super.dispose();
   }
 
   void _submit() {
     final name = _name.text.trim();
-    final relationship = _isOther ? _other.text.trim() : (_relationship ?? '');
+    final relationship = _relationship;
     if (name.isEmpty) {
       setState(() => _error = 'Enter their name.');
       return;
     }
     if (relationship.isEmpty) {
-      setState(() => _error = _isOther ? 'Type who they are.' : 'Choose who they are.');
+      setState(() => _error = 'Choose or type who they are.');
       return;
     }
     final lower = name.toLowerCase();
@@ -355,36 +355,13 @@ class _InviteSheetState extends State<_InviteSheet> {
             const SizedBox(height: 16),
             Text('Who they are', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final r in [...relationships, 'Other'])
-                  ChoiceChip(
-                    label: Text(r),
-                    selected: _relationship == r,
-                    showCheckmark: false,
-                    selectedColor: AppColors.selected,
-                    labelStyle: TextStyle(
-                      color: _relationship == r ? AppColors.onSelected : AppColors.ink,
-                      fontWeight: FontWeight.w700,
-                    ),
-                    onSelected: (_) => setState(() {
-                      _error = null;
-                      _relationship = r;
-                    }),
-                  ),
-              ],
+            RelationshipPicker(
+              options: relationships,
+              onChanged: (v) => setState(() {
+                _error = null;
+                _relationship = v;
+              }),
             ),
-            if (_isOther) ...[
-              const SizedBox(height: 12),
-              TextField(
-                controller: _other,
-                autofocus: true,
-                textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(labelText: 'For example, Godmother'),
-              ),
-            ],
             const SizedBox(height: 16),
             Text('What they can do', style: Theme.of(context).textTheme.titleMedium),
             const SizedBox(height: 8),
@@ -625,6 +602,7 @@ class _JoinSheet extends StatefulWidget {
 
 class _JoinSheetState extends State<_JoinSheet> {
   final _code = TextEditingController();
+  late String _relationship = widget.store.myRelationship;
   String? _error;
 
   @override
@@ -639,7 +617,12 @@ class _JoinSheetState extends State<_JoinSheet> {
       setState(() => _error = 'Paste the invite link, or its 6-letter code.');
       return;
     }
+    if (_relationship.isEmpty) {
+      setState(() => _error = 'Choose who you are to the baby.');
+      return;
+    }
     FocusManager.instance.primaryFocus?.unfocus();
+    await widget.store.setMyRelationship(_relationship);
     await widget.store.setJoinCode(code);
     if (mounted) Navigator.pop(context);
   }
@@ -669,6 +652,17 @@ class _JoinSheetState extends State<_JoinSheet> {
             style: const TextStyle(
                 fontSize: AppText.headline, fontWeight: FontWeight.w800, letterSpacing: 6),
             decoration: const InputDecoration(hintText: 'K7Q2MX'),
+          ),
+          const SizedBox(height: 16),
+          Text('Who are you to the baby?', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 8),
+          RelationshipPicker(
+            options: myRelationships,
+            initial: _relationship,
+            onChanged: (v) => setState(() {
+              _relationship = v;
+              _error = null;
+            }),
           ),
           if (_error != null) ...[
             const SizedBox(height: 10),

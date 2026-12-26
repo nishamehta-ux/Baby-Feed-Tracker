@@ -35,6 +35,7 @@ class EntryStore extends ChangeNotifier {
   static const _accountKey = 'account';
   static const _familyKey = 'family';
   static const _joinCodeKey = 'join_code';
+  static const _relationshipKey = 'my_relationship';
   static const _appointmentsKey = 'appointments';
   static const _dismissedKey = 'dismissed_appointment';
 
@@ -49,6 +50,7 @@ class EntryStore extends ChangeNotifier {
   Account? _account;
   final List<Caregiver> _family = [];
   String? _joinCode;
+  String _myRelationship = '';
   final List<Appointment> _appointments = [];
   String? _dismissedAppointment;
 
@@ -99,6 +101,9 @@ class EntryStore extends ChangeNotifier {
   /// A code entered under Join a family, waiting for syncing to connect.
   String? get joinCode => _joinCode;
 
+  /// Who the person using this phone is to the baby: "Mum", "Nanny", or typed.
+  String get myRelationship => _myRelationship;
+
   /// The breastfeeding or pumping timer started from Today, if any.
   LiveTimer? get live => _live;
 
@@ -144,6 +149,7 @@ class EntryStore extends ChangeNotifier {
           : (jsonDecode(family) as List<dynamic>)
               .map((e) => Caregiver.fromJson(e as Map<String, dynamic>)));
     _joinCode = _prefs!.getString(_joinCodeKey);
+    _myRelationship = _prefs!.getString(_relationshipKey) ?? '';
     _dismissedAppointment = _prefs!.getString(_dismissedKey);
     final appointments = _prefs!.getString(_appointmentsKey);
     _appointments
@@ -333,6 +339,12 @@ class EntryStore extends ChangeNotifier {
       Future.value();
 
   /// Keeps a join code until syncing can use it; null clears it.
+  Future<void> setMyRelationship(String relationship) async {
+    _myRelationship = relationship.trim();
+    notifyListeners();
+    await _prefs?.setString(_relationshipKey, _myRelationship);
+  }
+
   Future<void> setJoinCode(String? code) async {
     _joinCode = code;
     notifyListeners();

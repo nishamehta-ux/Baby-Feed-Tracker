@@ -339,6 +339,9 @@ void main() {
   });
 
   testWidgets('sign in and log out from the profile tab', (tester) async {
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
     final store = await _startApp(tester);
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
@@ -351,19 +354,35 @@ void main() {
     await tester.pumpAndSettle();
     final create = find.widgetWithText(FilledButton, 'Create account');
     await tester.enterText(find.widgetWithText(TextField, 'Your name'), 'Sam');
+    await tester.ensureVisible(create);
+    await tester.pumpAndSettle();
+    await tester.tap(create);
+    await tester.pump();
+    expect(find.text('Choose who you are to the baby.'), findsOneWidget);
+    await tester.tap(find.text('Other'));
+    await tester.pump();
+    await tester.enterText(find.widgetWithText(TextField, 'For example, Godmother'), 'Godfather');
     await tester.enterText(find.widgetWithText(TextField, 'Email'), 'not-an-email');
+    await tester.ensureVisible(create);
+    await tester.pumpAndSettle();
     await tester.tap(create);
     await tester.pump();
     expect(find.text('Enter a valid email address.'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextField, 'Email'), 'sam@example.com');
     await tester.enterText(find.widgetWithText(TextField, 'Password'), 'short');
+    await tester.ensureVisible(create);
+    await tester.pumpAndSettle();
     await tester.tap(create);
     await tester.pump();
     expect(find.text('Use at least 8 characters for the password.'), findsOneWidget);
     await tester.enterText(find.widgetWithText(TextField, 'Password'), 'babysleeps');
+    await tester.ensureVisible(create);
+    await tester.pumpAndSettle();
     await tester.tap(create);
     await tester.pumpAndSettle();
     expect(store.account?.email, 'sam@example.com');
+    expect(store.myRelationship, 'Godfather');
+    expect(find.textContaining('Godfather · sam@example.com'), findsOneWidget);
     expect(find.text('sam@example.com'), findsWidgets);
 
     final logOut = find.widgetWithText(OutlinedButton, 'Log out');
@@ -536,7 +555,7 @@ void main() {
     await tester.enterText(find.widgetWithText(TextField, 'Their name'), 'Raj');
     await tester.tap(find.text('Create invite link'));
     await tester.pump();
-    expect(find.text('Choose who they are.'), findsOneWidget);
+    expect(find.text('Choose or type who they are.'), findsOneWidget);
     await tester.tap(find.text('Grandparent'));
     await tester.tap(find.text('Create invite link'));
     await tester.pumpAndSettle();
@@ -571,7 +590,15 @@ void main() {
     expect(find.text('Paste the invite link, or its 6-letter code.'), findsOneWidget);
     await tester.enterText(find.byType(TextField).last, 'k7q 2mx');
     await tester.tap(find.text('Join'));
+    await tester.pump();
+    // They say who they are to the baby before joining.
+    expect(find.text('Choose who you are to the baby.'), findsOneWidget);
+    await tester.tap(find.text('Grandparent'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('Join'));
+    await tester.tap(find.text('Join'));
     await tester.pumpAndSettle();
+    expect(store.myRelationship, 'Grandparent');
     expect(store.joinCode, 'K7Q2MX');
     expect(find.textContaining('Joining with code K7Q2MX'), findsOneWidget);
   });
@@ -777,11 +804,14 @@ void main() {
     expect(find.text('Enter your name.'), findsOneWidget);
     expect(find.text('Now, tell us about your little one'), findsNothing);
     await tester.enterText(find.widgetWithText(TextField, 'Your name'), 'Nisha');
+    await tester.tap(find.text('Mum'));
+    await tester.pump();
     await tester.enterText(find.widgetWithText(TextField, 'Email'), 'nisha@example.com');
     await tester.enterText(find.widgetWithText(TextField, 'Password'), 'anika2026');
     await tester.tap(find.text('Create account'));
     await tester.pumpAndSettle();
     expect(store.account?.email, 'nisha@example.com');
+    expect(store.myRelationship, 'Mum');
 
     expect(find.text('Now, tell us about your little one'), findsOneWidget);
     // The name and date of birth are needed to start.
