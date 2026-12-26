@@ -326,8 +326,9 @@ class _TrendsScreenState extends State<TrendsScreen> {
           for (final t in tiles)
             if (!hidden.contains(t.name)) t,
         ];
+    final all = [...averages, ...routineTiles];
     final closed = [
-      for (final t in [...averages, ...routineTiles])
+      for (final t in all)
         if (hidden.contains(t.name)) t,
     ];
 
@@ -391,32 +392,19 @@ class _TrendsScreenState extends State<TrendsScreen> {
               style: TextStyle(color: AppColors.muted, fontSize: AppText.label),
             ),
           const SizedBox(height: 12),
-          _TileGrid(shown(averages)),
-          if (shown(averages).isEmpty)
+          _TileGrid(shown(all)),
+          if (shown(all).isEmpty)
             Text(
               'All closed. Add a card to see an average again.',
               style: TextStyle(color: AppColors.muted, fontSize: AppText.label),
             ),
           const SizedBox(height: 8),
           Text(
-            'Tap a number to see how it has changed over the last $_span weeks. '
-            "Close the ones you don't need.",
+            'Feeds and diapers are per day; routines are times in these 7 days, '
+            'or time a day for timed ones like sleep. Tap a number to see how it '
+            "has changed over the last $_span weeks. Close the ones you don't need.",
             style: TextStyle(color: AppColors.muted, fontSize: AppText.label),
           ),
-          if (routines.isNotEmpty) ...[
-            const SizedBox(height: 24),
-            Text('Routines', style: Theme.of(context).textTheme.titleMedium),
-            Text(
-              _isWeek
-                  ? 'Times in these 7 days, or for timed ones like sleep, time a day.'
-                  : isCurrent
-                      ? 'Times this month so far, or for timed ones like sleep, time a day.'
-                      : 'Times that month, or for timed ones, time a day.',
-              style: TextStyle(color: AppColors.muted, fontSize: AppText.label),
-            ),
-            const SizedBox(height: 12),
-            _TileGrid(shown(routineTiles)),
-          ],
           if (closed.isNotEmpty) ...[
             const SizedBox(height: 16),
             OutlinedButton.icon(
@@ -454,10 +442,10 @@ class _TrendsScreenState extends State<TrendsScreen> {
     final name = await showModalBottomSheet<String>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: ListView(
+          shrinkWrap: true,
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),

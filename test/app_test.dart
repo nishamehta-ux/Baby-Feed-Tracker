@@ -994,6 +994,38 @@ void main() {
     expect(find.textContaining('Add a card'), findsNothing);
   });
 
+  testWidgets('diapers can be added back after closing every trends card', (tester) async {
+    final store = await _startApp(tester);
+    final day = DateTime.now().subtract(const Duration(days: 1));
+    await store.upsert(Entry(
+        id: 'd', type: EntryType.diaper, start: day, end: day, diaper: DiaperKind.values.first));
+    await store
+        .upsert(Entry(id: 'r', type: EntryType.routine, title: 'Bath', start: day, end: day));
+    for (final n in [
+      'Breastfeeding',
+      'Formula',
+      'Breast milk by bottle',
+      'Pumped',
+      'Diapers',
+      'Bath'
+    ]) {
+      await store.setAverageHidden(n, true);
+    }
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trends'));
+    await tester.pumpAndSettle();
+    final add = find.text('Add a card (6)');
+    await tester.ensureVisible(add);
+    await tester.pumpAndSettle();
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+    final diapers = find.text('Diapers').last;
+    await tester.scrollUntilVisible(diapers, 100, scrollable: find.byType(Scrollable).last);
+    await tester.tap(diapers);
+    await tester.pumpAndSettle();
+    expect(store.hiddenAverages, isNot(contains('Diapers')));
+  });
+
   testWidgets('leaving the baby out of the welcome: Today asks until it is added', (tester) async {
     tester.view.physicalSize = const Size(1170, 2532);
     tester.view.devicePixelRatio = 3;
