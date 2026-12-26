@@ -9,6 +9,7 @@ import '../models/summary.dart';
 import '../theme.dart';
 import '../screens/entry_sheet.dart';
 import 'common.dart';
+import 'presets.dart';
 
 /// The side to start on: the other one from where the last feed ended.
 BreastSide nextSide(EntryStore store) =>
@@ -41,6 +42,7 @@ class QuickActions extends StatelessWidget {
   Widget build(BuildContext context) {
     final side = nextSide(store);
     final lastBottle = store.lastWhere((e) => e.isBottle);
+    final lastRoutine = store.lastWhere((e) => e.type == EntryType.routine && e.title.isNotEmpty);
     Entry plain(DateTime now, EntryType type, {DiaperKind? diaper, int ml = 0}) => Entry(
           id: store.newId(),
           type: type,
@@ -111,13 +113,43 @@ class QuickActions extends StatelessWidget {
       ),
       (
         used((e) => e.type == EntryType.routine),
-        _Tile(
-          id: 'routine',
-          type: EntryType.routine,
-          title: 'Routine',
-          subtitle: 'Sleep, bath…',
-          onTap: () => showEntrySheet(context, store, type: EntryType.routine),
-        )
+        // Like the bottle: the last routine again. One without a duration is
+        // logged straight away; a timed one (sleep) opens with it chosen, to
+        // add how long.
+        lastRoutine == null
+            ? _Tile(
+                id: 'routine',
+                type: EntryType.routine,
+                title: 'Routine',
+                subtitle: 'Sleep, bath…',
+                onTap: () => showEntrySheet(context, store, type: EntryType.routine),
+              )
+            : _Tile(
+                id: 'routine',
+                type: EntryType.routine,
+                icon: iconForEntry(lastRoutine),
+                title: lastRoutine.title,
+                subtitle: 'Routine',
+                onTap: lastRoutine.duration > Duration.zero
+                    ? () {
+                        final now = DateTime.now();
+                        showEntrySheet(context, store,
+                            draft: Entry(
+                              id: store.newId(),
+                              type: EntryType.routine,
+                              start: now,
+                              end: now,
+                              title: lastRoutine.title,
+                            ));
+                      }
+                    : () => _log((now) => Entry(
+                          id: store.newId(),
+                          type: EntryType.routine,
+                          start: now,
+                          end: now,
+                          title: lastRoutine.title,
+                        )),
+              ),
       ),
       (
         used((e) => e.type == EntryType.medicine),
@@ -156,6 +188,7 @@ class QuickActions extends StatelessWidget {
             _Tile(
               id: t.id,
               type: t.type,
+              icon: t.icon,
               title: t.title,
               subtitle: t.subtitle,
               onTap: t.onTap,
@@ -190,7 +223,7 @@ class QuickActions extends StatelessWidget {
             for (final t in closed)
               ListTile(
                 contentPadding: const EdgeInsets.symmetric(horizontal: 24),
-                leading: EntryIcon(type: t.type),
+                leading: EntryIcon(type: t.type, icon: t.icon),
                 title: Text(t.title, style: const TextStyle(fontWeight: FontWeight.w700)),
                 subtitle: Text(t.subtitle),
                 trailing: Icon(Icons.add_rounded, color: AppColors.primary),
@@ -237,6 +270,7 @@ class _Tile extends StatelessWidget {
   const _Tile({
     required this.id,
     this.onClose,
+    this.icon,
     required this.type,
     required this.title,
     required this.subtitle,
@@ -250,6 +284,7 @@ class _Tile extends StatelessWidget {
   final String subtitle;
   final VoidCallback onTap;
   final VoidCallback? onClose;
+  final IconData? icon;
 
   @override
   Widget build(BuildContext context) {
@@ -276,7 +311,7 @@ class _Tile extends StatelessWidget {
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        EntryIcon(type: type, size: EntryIcon.medium),
+                        EntryIcon(type: type, icon: icon, size: EntryIcon.medium),
                         const SizedBox(width: 10),
                         Column(
                           crossAxisAlignment: CrossAxisAlignment.start,

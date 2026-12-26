@@ -908,6 +908,20 @@ void main() {
     expect(find.text('Weight'), findsNothing);
   });
 
+  testWidgets('quick add repeats the last routine', (tester) async {
+    final store = await _startApp(tester);
+    final t = DateTime.now().subtract(const Duration(hours: 2));
+    await store
+        .upsert(Entry(id: 'r', type: EntryType.routine, start: t, end: t, title: 'Tummy time'));
+    await tester.pumpAndSettle();
+    final tile = find.text('Tummy time').first;
+    await tester.ensureVisible(tile);
+    await tester.pumpAndSettle();
+    await tester.tap(tile);
+    await tester.pumpAndSettle();
+    expect(store.entries.where((e) => e.title == 'Tummy time').length, 2);
+  });
+
   testWidgets('trends cards can be closed and added back', (tester) async {
     final store = await _startApp(tester);
     await store.upsert(Entry(
