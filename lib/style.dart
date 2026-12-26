@@ -70,8 +70,8 @@ class Style {
   static const gradientLightBase = Color(0xFFE9E9EC);
   static const gradientDarkBase = Color(0xFF0E0E0E);
   static const gradientWhite = 0.55; // 0 = as is, 1 = white
-  static const gradientLight = 0.45; // 0 = none, 1 = full colour
-  static const gradientDark = 0.11;
+  static const gradientLight = 0.2; // 0 = none, 1 = full colour
+  static const gradientDark = 0.05;
 
   // -------------------------------------------------------- Icon pastels --
   //
