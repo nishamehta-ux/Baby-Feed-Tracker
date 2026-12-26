@@ -34,14 +34,15 @@ flutter_launcher_icons:
 flutter:
   uses-material-design: true
   fonts:
-    # App text: TeX Gyre Heros, a free font drawn after Helvetica (GUST Font License).
-    - family: Heros
+    # App text: Google Sans (SIL Open Font License, assets/fonts/GoogleSans-OFL.txt),
+    # cut down to Latin characters. The family name is Style.font in lib/style.dart.
+    - family: Google Sans
       fonts:
-        - asset: assets/fonts/TeXGyreHeros-Regular.otf
-        - asset: assets/fonts/TeXGyreHeros-Bold.otf
+        - asset: assets/fonts/GoogleSans-Regular.ttf
+        - asset: assets/fonts/GoogleSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/GoogleSans-Bold.ttf
           weight: 700
-        - asset: assets/fonts/TeXGyreHeros-Italic.otf
-          style: italic
     # The logo wordmark only (SIL Open Font License).
     - family: Nunito
       fonts:

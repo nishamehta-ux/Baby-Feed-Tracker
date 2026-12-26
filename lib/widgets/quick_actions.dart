@@ -313,7 +313,7 @@ class _LiveTimerCardState extends State<LiveTimerCard> {
                         width: 8,
                         height: 8,
                         decoration: BoxDecoration(
-                          color: AppColors.primary,
+                          color: AppColors.accentText,
                           shape: BoxShape.circle,
                         ),
                       ),

@@ -184,8 +184,8 @@ class BabyAvatar extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        // Behind the mark when there's no photo: a colour the taupe face shows on.
-        color: AppColors.dark ? AppColors.forType(EntryType.breast) : AppColors.mist,
+        // Behind the mark when there's no photo.
+        color: AppColors.babyCircle,
         border: Border.all(color: AppColors.surface, width: size > 60 ? 4 : 2),
       ),
       clipBehavior: Clip.antiAlias,
@@ -231,8 +231,8 @@ class NudgeCard extends StatelessWidget {
           Container(
             width: 52,
             height: 52,
-            decoration: BoxDecoration(color: AppColors.selected, shape: BoxShape.circle),
-            child: Icon(icon, size: 26, color: AppColors.onSelected),
+            decoration: BoxDecoration(color: AppColors.field, shape: BoxShape.circle),
+            child: Icon(icon, size: 26, color: AppColors.ink),
           ),
           const SizedBox(height: 16),
           Text(title, style: Theme.of(context).textTheme.titleLarge),

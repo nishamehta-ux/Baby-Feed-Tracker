@@ -178,7 +178,7 @@ class _TodayScreenState extends State<TodayScreen> {
             padding: const EdgeInsets.fromLTRB(14, 6, 4, 6),
             child: Row(
               children: [
-                Icon(iconForAppointment(next.kind), color: AppColors.primary, size: 22),
+                Icon(iconForAppointment(next.kind), color: AppColors.accentText, size: 22),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text.rich(
@@ -509,14 +509,14 @@ class _AddBabyDetails extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.tile),
-          border: Border.all(color: AppColors.primary, width: 1.5),
+          border: Border.all(color: AppColors.accentText, width: 1.5),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(Icons.child_care_rounded, color: AppColors.primary),
+                Icon(Icons.child_care_rounded, color: AppColors.accentText),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(title, style: Theme.of(context).textTheme.titleMedium),

@@ -256,7 +256,7 @@ class _PastVisitTile extends StatelessWidget {
                   else
                     Text(
                       'Add visit notes',
-                      style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary),
+                      style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.accentText),
                     ),
                   if (a.withWhom.isNotEmpty || a.place.isNotEmpty) ...[
                     const SizedBox(height: 6),
@@ -337,8 +337,8 @@ class _KindIcon extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: AppColors.selected, shape: BoxShape.circle),
-      child: Icon(iconForAppointment(kind), size: size * 0.5, color: AppColors.onSelected),
+      decoration: BoxDecoration(color: AppColors.field, shape: BoxShape.circle),
+      child: Icon(iconForAppointment(kind), size: size * 0.5, color: AppColors.ink),
     );
   }
 }
@@ -415,7 +415,7 @@ class _AppointmentTile extends StatelessWidget {
                         style: TextStyle(
                           fontSize: AppText.label,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.primary,
+                          color: AppColors.accentText,
                         ),
                       ),
                     ),
@@ -531,7 +531,7 @@ class _MonthGrid extends StatelessWidget {
                                   shape: BoxShape.circle,
                                   color: isSelected ? AppColors.selected : null,
                                   border: isToday && !isSelected
-                                      ? Border.all(color: AppColors.primary, width: 1.5)
+                                      ? Border.all(color: AppColors.accentText, width: 1.5)
                                       : null,
                                 ),
                                 child: ExcludeSemantics(
@@ -551,7 +551,7 @@ class _MonthGrid extends StatelessWidget {
                                 height: 5,
                                 decoration: BoxDecoration(
                                   shape: BoxShape.circle,
-                                  color: busy.contains(day) ? AppColors.primary : null,
+                                  color: busy.contains(day) ? AppColors.accentText : null,
                                 ),
                               ),
                             ],
@@ -677,7 +677,7 @@ class _AppointmentSheetState extends State<_AppointmentSheet> {
                       brightness: AppColors.dark ? Brightness.dark : Brightness.light,
                       textTheme: CupertinoTextThemeData(
                         dateTimePickerTextStyle: TextStyle(
-                          fontFamily: 'Heros',
+                          fontFamily: Style.font,
                           fontSize: 20,
                           color: AppColors.ink,
                         ),
@@ -789,7 +789,7 @@ class _AppointmentSheetState extends State<_AppointmentSheet> {
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
             child: Row(
               children: [
-                Icon(Icons.sticky_note_2_rounded, size: 18, color: AppColors.primary),
+                Icon(Icons.sticky_note_2_rounded, size: 18, color: AppColors.accentText),
                 const SizedBox(width: 6),
                 Text('Visit notes', style: Theme.of(context).textTheme.titleMedium),
               ],

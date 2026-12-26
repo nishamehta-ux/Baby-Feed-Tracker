@@ -456,7 +456,7 @@ class _EntrySheetState extends State<EntrySheet> {
                         brightness: AppColors.dark ? Brightness.dark : Brightness.light,
                         textTheme: CupertinoTextThemeData(
                           dateTimePickerTextStyle: TextStyle(
-                            fontFamily: 'Heros',
+                            fontFamily: Style.font,
                             fontSize: 20,
                             color: AppColors.ink,
                           ),
@@ -1407,7 +1407,9 @@ class _TimerBlock extends StatelessWidget {
                   foregroundColor: AppColors.ink,
                   side: BorderSide(color: AppColors.ink, width: 1.5),
                   textStyle: const TextStyle(
-                      fontFamily: 'Heros', fontSize: AppText.subtitle, fontWeight: FontWeight.w700),
+                      fontFamily: Style.font,
+                      fontSize: AppText.subtitle,
+                      fontWeight: FontWeight.w700),
                 ),
                 child: Text(action),
               ),
@@ -1636,7 +1638,7 @@ class _MlStepperState extends State<_MlStepper> {
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: BorderSide(color: AppColors.primary, width: 1.5),
+                borderSide: BorderSide(color: AppColors.ink, width: 1.5),
               ),
             ),
           ),
