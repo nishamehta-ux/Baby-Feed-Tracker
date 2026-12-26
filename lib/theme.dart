@@ -29,8 +29,8 @@ class AppColors {
   static const taupe = Color(0xFFEDDCD2);
   static const slate = Color(0xFF263241);
 
-  static Color get primary => Style.primary;
-  static Color get onPrimary => Style.onPrimary;
+  static Color get primary => _pick(Style.primary, Style.secondary);
+  static Color get onPrimary => _pick(Style.onPrimary, Style.primary);
 
   /// Purple as text, thin lines and small icons on the page or a card.
   static Color get accentText => _pick(Style.textLight, Style.textDark);

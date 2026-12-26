@@ -20,8 +20,9 @@ class Style {
   // ---------------------------------------------- Primary and secondary --
 
   /// The main action on a screen: the main button, "Add an entry". Always a
-  /// fill with [onPrimary] on it.
-  static const primary = Color(0xFF4735D1);
+  /// fill with [onPrimary] on it. It is nearly black, so dark screens use
+  /// [secondary] for the main action instead, with [primary] text on it.
+  static const primary = Color(0xFF1D1128);
   static const onPrimary = Color(0xFFFFFFFF);
 
   /// What is chosen or running: the selected tab, a chosen chip or segment,
